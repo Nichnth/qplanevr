@@ -1,6 +1,6 @@
 ---
 name: game-03-simulator
-description: Stage 3 of the VR quadplane trainer game - the simulated autopilot (SimAirframe, SimAutopilot), a placeholder aircraft driven by AircraftFollower, the telemetry debug panel, and the first flights on the Quest 2. Activate when the user works on stage 3 or names a step 3.x.
+description: Stage 3 of the VR quadplane trainer game - the simulated autopilot (SimAirframe, SimAutopilot), a placeholder aircraft driven by AircraftFollower, the telemetry debug panel, and the first flights in the headset over Link. Activate when the user works on stage 3 or names a step 3.x.
 ---
 
 # Stage 3: The simulated autopilot and the first flight
@@ -129,7 +129,7 @@ If it fails:
 
 ## Step 3.7: Fly on the headset (YOU)
 
-Do: Build And Run. Fly step 3.6 with the controllers, then one fixed-wing circuit and QRTL home. Watch the frame rate (OVR Metrics overlay).
+Do: Build And Run (headset in Link). Fly step 3.6 with the controllers, then one fixed-wing circuit and QRTL home. Watch the frame rate (Oculus Debug Tool Performance HUD, stage 1 step 1.10).
 
 Expect: the same messages on the debug panel; smooth motion; the radio panel follows every input; 72 fps.
 

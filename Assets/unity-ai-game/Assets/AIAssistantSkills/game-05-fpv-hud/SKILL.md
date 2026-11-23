@@ -100,7 +100,7 @@ If it fails:
 
 ## Step 5.6: Profiling (YOU)
 
-Do: normal (non-development) build, OVR Metrics overlay with FPS and GPU utilisation. Hover at 20 m in front of the station, 30 s per row:
+Do: Build And Run with Development Build off, headset in Link, Oculus Debug Tool Performance HUD on (stage 1 step 1.10). Hover at 20 m in front of the station, 30 s per row:
 
 | Row | Setting |
 | --- | --- |
@@ -114,7 +114,7 @@ Then fly one circuit with B and note the lowest fps. For detail, a Development B
 
 Expect: A and B at 72 fps; C costs more, D less.
 
-If it fails, in order: `Every N Frames` 3; 320 x 240; `FpvCamera` Far clip 800; foveation on (stage 4 step 4.1.3). Fallback: FPV panel off by default.
+If it fails, in order: `Every N Frames` 3; 320 x 240; `FpvCamera` Far clip 800. Fallback: FPV panel off by default.
 
 Commit: `git add -A`, `git commit -m "Stage 5: FPV panel and HUD"`, `git tag stage-5`.
 

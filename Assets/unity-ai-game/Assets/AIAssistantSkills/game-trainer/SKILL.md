@@ -1,15 +1,15 @@
 ---
 name: game-trainer
-description: Project rules for the VR quadplane trainer game (Meta Quest 2, Unity 6.3 LTS, OpenXR, Touch controllers, simulated autopilot). Activate for any request in this project and before any stage skill (game-01 to game-08).
+description: Project rules for the VR quadplane trainer game (PC VR on Windows, Meta Quest 2 over Meta Horizon Link, Unity 6.3 LTS, OpenXR, Touch controllers or RadioMaster radio, stand-in autopilot then ArduPilot SITL in WSL2). Activate for any request in this project and before any stage skill (game-01 to game-13).
 ---
 
 # VR quadplane trainer game: project rules
 
 ## The project
 
-A standalone Meta Quest 2 game that teaches new pilots to fly a quadplane (a VTOL fixed-wing aircraft with four lift motors and a pusher motor). The player stands at a virtual airfield as the ground pilot and flies with the two Touch controllers, which act like a RadioMaster Pocket radio. Four skills are trained: VTOL takeoff, hover, transition to stabilised fixed-wing flight (FBWA), back-transition and VTOL landing. Five lessons, an in-headset how-to panel (no instructor), an FPV panel with HUD, scoring, logs and a debrief.
+A PC VR game, played on a Meta Quest 2 connected to the Windows PC with Meta Horizon Link (cable or Air Link), that teaches new pilots to fly a quadplane (a VTOL fixed-wing aircraft with four lift motors and a pusher motor). The player stands at a virtual airfield as the ground pilot and flies with the two Touch controllers, which act like a RadioMaster Pocket radio (stages 2 to 10), and later with the real RadioMaster Pocket (stage 11). Four skills are trained: VTOL takeoff, hover, transition to stabilised fixed-wing flight (FBWA), back-transition and VTOL landing. Five lessons, an in-headset how-to panel (no instructor), an FPV panel with HUD, scoring, logs and a debrief.
 
-The flight model is a small **simulated autopilot** inside the app that imitates ArduPlane (QuadPlane) flight modes. Later the owner replaces it with real ArduPilot SITL on a laptop over MAVLink and adds the real radio; the code is built so that this swap changes one file and one folder (section "Later" below).
+Stages 1 to 8 build the whole game around a small **stand-in autopilot** inside the app that imitates ArduPlane (QuadPlane) flight modes. Stages 9 to 12 replace it with real **ArduPilot SITL** in WSL2 on the same PC, connected over MAVLink, add the real radio, re-tune the lessons and release v1.0. Stage 13 is the evaluation study. The code is built so that the swap changes one file and deletes one folder (stage 10).
 
 ## The stages, in order
 
@@ -17,23 +17,29 @@ Each stage skill is complete: every instruction and every line of code it needs 
 
 | Stage skill | Result |
 | --- | --- |
-| `game-01-project-setup` | Unity project, Quest build, Git, Unity AI. Mostly the user's work |
+| `game-01-project-setup` | Unity project, VR over Link, Git, Unity AI. Mostly the user's work |
 | `game-02-codec-and-radio` | Touch controllers working as the radio; the data layer the simulator writes into |
 | `game-03-simulator` | The simulated autopilot; a placeholder aircraft you can fly |
 | `game-04-airfield` | True-scale airfield, pilot station, aircraft model, props, surfaces, sound, visibility aids |
 | `game-05-fpv-hud` | FPV camera panel, HUD text, artificial horizon |
 | `game-06-lessons` | Five lessons, how-to panel, gates and boxes, main menu |
 | `game-07-scoring` | Logs, metrics, score, debrief with replay |
-| `game-08-release` | Playable build, comfort and frame-rate pass, tagged APK |
+| `game-08-release` | Playable build, comfort and frame-rate pass, tagged Windows release |
+| `game-09-sitl` | ArduPilot SITL (QuadPlane) in WSL2 on this PC, flown from MAVProxy. Only WSL changes |
+| `game-10-mavlink` | Real MAVLink bridge replaces the stand-in; `GameSim` deleted; controllers fly SITL through `RcLink`; `sitl/params/trainer.parm` |
+| `game-11-radio` | RadioMaster Pocket as USB joystick: `RcInput`, calibration, arming and modes from the radio |
+| `game-12-airframe-and-release` | One-click SITL launcher, real airframe rules, lessons re-tuned on SITL, operator guide, release v1.0 |
+| `game-13-evaluation` | The study with 20 or more new pilots, analysis script, report, video, presentation, archive |
 
 Everything lives in one scene, `Assets/Scenes/Game.unity`.
 
 ## Fixed decisions: do not change or suggest replacing
 
-- Unity 6.3 LTS, Universal Render Pipeline, Unity OpenXR plug-in with the Meta Quest Support feature. Never install or enable the Oculus XR Plugin. Do not add the Meta XR SDK packages.
-- Standalone Android APK: IL2CPP, ARM64, Vulkan. No PC VR, no Link.
-- The simulated autopilot (`Assets/Scripts/GameSim`) is **kinematic**: no Rigidbody, no physics engine, no aerodynamic model. Do not extend it into one. It is temporary by design.
-- MAVLink-shaped data goes through `Assets/Scripts/Mavlink/MavCodec.cs` (frozen: message IDs, CRC_EXTRA values, offsets and self-test vectors are checked against the MAVLink definitions) and the stand-in `Assets/Scripts/Mavlink/MavLinkBridge.cs`. Never edit `MavCodec.cs`.
+- Unity 6.3 LTS, Universal Render Pipeline, Unity OpenXR plug-in on the **Windows** tab with the Oculus Touch Controller Profile. Never install or enable the Oculus XR Plugin. Do not add the Meta XR SDK packages.
+- PC VR (owner decision, 2026-11-23): Windows build target, the game runs on the PC and the Quest 2 shows it through Meta Horizon Link, which is the active OpenXR runtime. No Android build, no APK, no adb. Frame-rate target 72 fps (Link refresh rate 72 Hz).
+- No flight physics in Unity. Until stage 10 the stand-in autopilot (`Assets/Scripts/GameSim`) is **kinematic**: no Rigidbody, no physics engine, no aerodynamic model; do not extend it into one. From stage 10 on the aircraft only follows SITL telemetry and `GameSim` no longer exists.
+- MAVLink data goes through `Assets/Scripts/Mavlink/MavCodec.cs` (frozen: message IDs, CRC_EXTRA values, offsets and self-test vectors are checked against the MAVLink definitions) and `Assets/Scripts/Mavlink/MavLinkBridge.cs` (the stand-in until stage 10, then the real UDP bridge). Never edit `MavCodec.cs`, except the one line stage 10 step 10.3 adds.
+- SITL runs in WSL2 (`Ubuntu-22.04`) on the same PC, with mirrored networking; MAVProxy sends to `127.0.0.1:14551` (the game) and `127.0.0.1:14550` (optional Mission Planner). The settings the game depends on are in `sitl/params/trainer.parm` in the repository.
 - Git is the version control. No Unity Cloud project linking beyond what Unity AI itself needs, no Unity Version Control.
 - English for all UI text.
 
@@ -45,6 +51,9 @@ Everything lives in one scene, `Assets/Scenes/Game.unity`.
 - RC channels: 1 roll, 2 pitch, 3 throttle, 4 yaw, 7 arm switch, 8 flight-mode slot. Flight-mode numbers: FBWA 5, QSTABILIZE 17, QHOVER 18, QLOITER 19, QLAND 20, QRTL 21.
 - Folders: `Assets/Scripts/<Area>/` (`Mavlink`, `Input`, `GameSim`, `Training`, `Logging`), editor scripts in `Assets/Editor`, scenes in `Assets/Scenes`.
 - Code comments mention "Phase N" or "SITL": they refer to the later real-autopilot plan. Nothing needs looking up.
+- **Build And Run** means: Windows build profile, Unity builds `Builds\Game\Quadplane VR Trainer.exe` and starts it on the PC; with Link running it shows in the headset. Most tests use **Play** in the Editor with the headset in Link instead.
+- Log messages: in Play mode the Unity Console; in a built game the file `%USERPROFILE%\AppData\LocalLow\<Company Name>\Quadplane VR Trainer\Player.log`. The game's own files (`Application.persistentDataPath`) are in that same folder.
+- Frame rate: the Oculus Debug Tool Performance HUD (`C:\Program Files\Oculus\Support\oculus-diagnostics\OculusDebugTool.exe`) and the `FpsLogger` lines, measured on a build without Development Build. Play mode is slower and is not a valid measurement.
 
 ## Controller layout (Mode 2, like the radio)
 
@@ -82,6 +91,8 @@ Editor keyboard (Game view focused): W/S throttle, A/D yaw, arrow keys right sti
 8. Never write names or personal data into code, logs or test data. Players are anonymous codes P001 to P999 (P900 and up are test codes).
 9. Do not generate the aircraft's 3D model or its sound with AI tools.
 
-## Later: real autopilot, radio and MAVLink (not part of these stages)
+## SITL, radio and the study (stages 9 to 13)
 
-When the game is done, the owner follows the original SITL manuals of the project (phases 3, 4 and 5). In this project that means: replace `Assets/Scripts/Mavlink/MavLinkBridge.cs` with the real network bridge, delete `Assets/Scripts/GameSim`, request servo outputs from SITL into `AircraftSignals`, change the `VirtualRadio` fields of `MainMenu` and `FlightLogger` to the radio reader `RcInput` (or keep the controllers), and re-tune every lesson value on SITL before any study. Lesson values and scores from the simulated autopilot are not valid study data; logs from it carry `param_file=gamesim-...`.
+Stage 10 swaps the stand-in for real SITL: it replaces `MavLinkBridge.cs` with the real bridge, deletes `Assets/Scripts/GameSim`, and adds `Mav.cs`, `RcLink.cs`, `RcInput.cs` and `VirtualRadioLink.cs`. Stage 11 changes the `VirtualRadio` fields of `MainMenu` and `FlightLogger` to `RcInput`. Lesson values and scores from the stand-in are not valid study data; logs from it carry `param_file=gamesim-...`, logs from SITL `param_file=sitl-...` (stage 12). The tag `game-standin` (stage 10 step 10.1) keeps the stand-in version for demos without SITL.
+
+You (the Assistant) cannot run WSL, MAVProxy, Mission Planner or radio settings: give the user the exact command or menu from the stage skill and ask for the output.

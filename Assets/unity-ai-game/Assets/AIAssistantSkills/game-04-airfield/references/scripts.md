@@ -26,36 +26,6 @@ public class FpsLogger : MonoBehaviour
 }
 ```
 
-## `Assets/Scripts/FoveationStarter.cs`
-
-```csharp
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
-using UnityEngine.XR;
-
-public class FoveationStarter : MonoBehaviour
-{
-    [Range(0f, 1f)] public float level = 0.5f;
-
-    IEnumerator Start()
-    {
-        // The display subsystem can need a few frames before it accepts values.
-        yield return null; yield return null; yield return null;
-
-        var displays = new List<XRDisplaySubsystem>();
-        SubsystemManager.GetSubsystems(displays);
-        if (displays.Count == 0)
-        {
-            Debug.LogWarning("Foveation: no XRDisplaySubsystem");
-            yield break;
-        }
-        displays[0].foveatedRenderingLevel = level;
-        Debug.Log($"Foveation level set to {displays[0].foveatedRenderingLevel}");
-    }
-}
-```
-
 ## `Assets/Scripts/BlobShadow.cs`
 
 ```csharp

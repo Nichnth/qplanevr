@@ -1,6 +1,6 @@
 ---
 name: game-07-scoring
-description: Stage 7 of the VR quadplane trainer game - anonymous player codes, per-run CSV flight logs and runs.csv, metrics, scoring rubric, debrief screen with 3D path replay, pulling logs off the headset, independent Python check. Activate when the user works on stage 7 or names a step 7.x.
+description: Stage 7 of the VR quadplane trainer game - anonymous player codes, per-run CSV flight logs and runs.csv, metrics, scoring rubric, debrief screen with 3D path replay, collecting the log files on the PC, independent Python check. Activate when the user works on stage 7 or names a step 7.x.
 ---
 
 # Stage 7: Scoring, logging and debrief
@@ -19,7 +19,7 @@ Check and report: `Assets/Scripts/Logging/ScenarioEvents.cs`, `Assets/Scripts/Tr
 
 Do: copy `references/data-design.md` to `docs/data-dictionary.md` in the project repository; commit it (`git add docs/data-dictionary.md`, `git commit -m "Data dictionary v1"`).
 
-Decisions it fixes: one CSV per run plus `runs.csv`; 25 Hz sampling; anonymous codes P001 to P999 only, no names, no group labels on the headset; the Python recomputation is authoritative, the in-app score is player feedback. Column names and header keys must never be renamed once real players are logged.
+Decisions it fixes: one CSV per run plus `runs.csv`; 25 Hz sampling; anonymous codes P001 to P999 only, no names, no group labels in the game; the Python recomputation is authoritative, the in-app score is player feedback. Column names and header keys must never be renamed once real players are logged.
 
 Expect: the file is in the repository.
 
@@ -67,20 +67,23 @@ Expect: after the lesson the debrief shows `Score .. / 100`, PASS or FAIL with t
 
 If it fails: never appears: `Debrief View` was put on `DebriefCanvas` (it hides its own object); move it to `Debrief`. Line offset from the flight: `ReplayPath` not under `SitlHome` at the origin. Frame drop when it opens: `Max Points` 1000.
 
-## Step 7.6: Get the files off the headset (YOU)
+## Step 7.6: Collect the log files (YOU)
 
-Do (PowerShell on the Unity PC, headset on USB and awake; `<PACKAGE_ID>` from Player settings > Package Name):
+The game runs on the PC, so its log files are already on the PC. They are in the `logs` folder inside `%USERPROFILE%\AppData\LocalLow\<Company Name>\Quadplane VR Trainer\` (Company Name from stage 1 step 1.3). The logger prints the exact folder in the Console when it starts. Play mode and the built game use the same folder.
+
+Do: copy them to a dated folder (PowerShell):
 
 ```powershell
-adb shell ls -l /storage/emulated/0/Android/data/<PACKAGE_ID>/files/logs/
+$LOGS = "$env:USERPROFILE\AppData\LocalLow\<Company Name>\Quadplane VR Trainer\logs"
 $dest = "C:\dev\game-logs\$(Get-Date -Format yyyy-MM-dd_HHmm)"
 New-Item -ItemType Directory -Force $dest | Out-Null
-adb pull /storage/emulated/0/Android/data/<PACKAGE_ID>/files/logs/ $dest
+Copy-Item "$LOGS\*" $dest
+Get-ChildItem $dest
 ```
 
-Expect: the run CSVs and `runs.csv` listed and copied with the same sizes.
+Expect: the run CSVs and `runs.csv` are listed in the new folder, with the same sizes as in `$LOGS`.
 
-If it fails: `Permission denied`: with a Development Build, `adb exec-out run-as <PACKAGE_ID> cat <file> > <file>`; or Windows File Explorer over USB (allow file access in the headset), `Internal shared storage\Android\data\<PACKAGE_ID>\files\logs`. Important: uninstalling the app deletes its logs; update with `adb install -r` only.
+If it fails: the folder does not exist: check the Company Name in Project Settings > Player, or copy the folder path the logger printed in the Console.
 
 ## Step 7.7: Validate the metrics (CHECK, then YOU)
 
@@ -103,7 +106,7 @@ If it fails: self-test FAIL: the metric code was changed; re-create it. Run A ou
 
 ## Step 7.8: Failsafe check (CHECK)
 
-Do: during a lesson on the headset, `adb shell am force-stop <PACKAGE_ID>`; restart, play another lesson; pull; run `check_run.py` on the cut file without the second argument.
+Do: Build And Run, start a lesson, then end the game hard in the middle of it: in PowerShell `Stop-Process -Name "Quadplane VR Trainer" -Force`. Start the game again, play another lesson, copy the logs (step 7.6), run `check_run.py` on the cut file without the second argument.
 
 Expect: `WARNING: no '# end' footer`, metrics still computed; the next run logs normally.
 
@@ -116,7 +119,7 @@ Commit: `git add -A`, `git commit -m "Stage 7: scoring and debrief"`, `git tag s
 | 1 | Metrics self-test | PASS |
 | 2 | Runs A and B with `check_run.py` | All ok, exit 0 |
 | 3 | Headset, P900, session 1, S1 to S5 once each | Each shows a debrief with score, errors and path; slider works |
-| 4 | `adb pull` | Five CSVs plus `runs.csv` with five P900 rows, each CSV ends with `# end` |
+| 4 | Copy the logs (step 7.6) | Five CSVs plus `runs.csv` with five P900 rows, each CSV ends with `# end` |
 | 5 | `check_run.py` on the five | All ok |
 | 6 | Force-stop during a run | Footer missing, script warns and computes; next run fine |
 | 7 | Frame time during a logged run | No new hitches |

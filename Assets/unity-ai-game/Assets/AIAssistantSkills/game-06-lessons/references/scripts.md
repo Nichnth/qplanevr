@@ -1372,7 +1372,7 @@ public class MainMenu : MonoBehaviour
         MavStats st = bridge.GetStats();
         sb.Length = 0;
         if (f.linkUp) sb.Append("SIMULATOR: connected");
-        else if (st.ok == 0) sb.Append("SIMULATOR: no data yet. Is SITL running on the laptop, on the same Wi-Fi?");
+        else if (st.ok == 0) sb.Append("SIMULATOR: no data yet. Is SITL running?");
         else sb.Append("SIMULATOR: lost ").Append((MavLinkBridge.Now - st.lastFrameTime).ToString("F0")).Append(" s ago");
         sb.Append('\n');
         if (f.linkUp)

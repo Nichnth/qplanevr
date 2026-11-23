@@ -151,8 +151,8 @@ using UnityEngine;
 
 // GAME TRACK STAND-IN. Same public API as the Phase 4 MavLinkBridge with its Phase 7 and Phase 8
 // additions, but fed by the simulated autopilot (Assets/Scripts/GameSim) instead of a UDP socket.
-// Game track step G9: replace this whole file with the Phase 4 listing (step 4.3.1), apply the
-// Phase 7 (7.1.2) and Phase 8 (8.1.2) edits, and remove Assets/Scripts/GameSim.
+// Stage 10 (game-10-mavlink) replaces this whole file with the real UDP bridge and deletes
+// Assets/Scripts/GameSim.
 
 public struct AttitudeSample { public uint timeBootMs; public double recvTime; public float roll, pitch, yaw; }
 public struct PositionSample { public uint timeBootMs; public double recvTime; public int latE7, lonE7, relAltMm; }

@@ -1,40 +1,51 @@
 ---
 name: game-01-project-setup
-description: Stage 1 of the VR quadplane trainer game - install Unity 6.3 LTS, create the URP project, Meta Quest build profile, OpenXR, XR Interaction Toolkit, Git, headset developer mode, first Build And Run, Unity AI. Activate when the user works on stage 1 or names a step 1.x.
+description: Stage 1 of the VR quadplane trainer game - install Unity 6.3 LTS and the Meta Horizon Link app, create the URP project for Windows, OpenXR, XR Interaction Toolkit, Git, connect the Quest 2 by Link, first Play and first PC build, Unity AI. Activate when the user works on stage 1 or names a step 1.x.
 ---
 
-# Stage 1: Unity project, first Quest build, Unity AI
+# Stage 1: Unity project, first VR test over Link, Unity AI
 
-Follow the `game-trainer` skill rules. Almost every step here is **YOU**: settings windows, installers, accounts and the headset. The Assistant explains each step and checks results the user reports. This stage starts from nothing: an empty Windows PC, a Quest 2 with its Touch controllers, a USB-C data cable.
+Follow the `game-trainer` skill rules. Almost every step here is **YOU**: settings windows, installers and the headset. The Assistant explains each step and checks the results the user reports.
 
-Result: project `C:\dev\quadplane-vr-trainer` in Git, scene `Assets/Scenes/Game.unity` running on the Quest 2 at 72 fps, Unity AI with this skill pack loaded.
+How this game runs: it is a **PC VR game**. It runs on the Windows PC. The Quest 2 is connected to the PC with **Meta Horizon Link** (by cable, or by Wi-Fi with Air Link) and shows the picture. Nothing is installed on the headset.
 
-Time: 3 to 5 hours, mostly downloads and the first build.
+You need: a Windows PC with a graphics card that supports Link, the Quest 2 with its two controllers, and a Link cable (or a 5 GHz Wi-Fi router for Air Link).
+
+Result: project `C:\dev\quadplane-vr-trainer` in Git, scene `Assets/Scenes/Game.unity` that you see in the headset when you press Play, at 72 fps, and Unity AI with this skill pack loaded.
+
+Time: 2 to 4 hours, mostly downloads.
 
 ## Step 1.0 (Assistant): what to ask first
 
-Ask the user which of these already exist: Unity Hub, a Unity 6.3 Editor with Android modules, the project folder, a Git repository, developer mode on the headset. Skip the steps that are done, but still run each skipped step's **Expect** check.
+Ask the user which of these already exist: Unity Hub, a Unity 6.3 Editor, the Meta Horizon Link app, the project folder, a Git repository. Skip the steps that are done, but still run each skipped step's **Expect** check.
 
-## Step 1.1: Install Unity 6.3 LTS with Android support (YOU)
+## Step 1.1: Install the programs (YOU)
+
+Goal: everything needed is installed on the PC.
 
 Do:
-1. Install Unity Hub from unity.com/download, sign in with a Unity ID, activate a free Personal licence (Hub > Preferences > Licenses).
-2. Hub > Installs > Install Editor: the newest **6000.3.x** LTS release (not 6000.4 or later). Tick **Android Build Support** with **OpenJDK** and **Android SDK & NDK Tools**.
-3. Install Git for Windows (it includes Git LFS).
+1. **Unity Hub:** download it from unity.com/download and install it. Sign in with a Unity ID. Activate the free Personal licence (**Hub > Preferences > Licenses**).
+2. **Unity Editor:** in the Hub, open **Installs > Install Editor** and choose the newest **6000.3.x** LTS release (not 6000.4 or later). No extra modules are needed. Windows support is included.
+3. **Git for Windows:** download it from git-scm.com and install it. It includes Git LFS.
+4. **Meta Horizon Link app:** download it from meta.com (search "Meta Horizon Link app" or "Quest Link software") and install it. Log in with the Meta account of your headset.
 
-Expect: Hub > Installs lists the 6000.3.x Editor with an Android icon; `git --version` and `git lfs version` print versions in PowerShell.
+Expect:
+1. Hub > Installs lists the 6000.3.x Editor.
+2. In PowerShell, `git --version` and `git lfs version` both print a version.
+3. The Meta Horizon Link app opens and shows your account.
 
 If it fails:
-1. Sign-in never returns to the Hub: quit the Hub from the tray, set Edge or Chrome as default browser, sign in again.
-2. Android modules fail: uninstall the Editor, reboot, install again with all three modules ticked in one run.
-3. 6000.3 not listed: use the Hub's Archive tab. Fallback: any 6000.1 or later release (the Meta Quest build profile needs 6.1+); note the version.
+1. Unity sign-in never returns to the Hub: quit the Hub from the taskbar tray, set Edge or Chrome as your default browser, then sign in again.
+2. 6000.3 is not listed: use the Hub's **Archive** tab. If you must use another version, write it down.
 
 ## Step 1.2: Create the project and put it in Git (YOU)
 
+Goal: an empty Unity project with a Git restore point.
+
 Do:
-1. Hub > Projects > New project, Editor 6000.3.x, template **Universal 3D**, name `quadplane-vr-trainer`, location `C:\dev` (short path, not in OneDrive). Untick any Unity Cloud / Version Control option. Create.
-2. `Edit > Project Settings > Editor`: Asset Serialization **Force Text**, Version Control **Visible Meta Files** (normally already set).
-3. In File Explorer create two files in the project root (beside `Assets`):
+1. In the Hub: **Projects > New project**. Pick Editor 6000.3.x and the template **Universal 3D**. Name `quadplane-vr-trainer`. Location `C:\dev` (a short path, not in OneDrive). Untick any Unity Cloud or Version Control option. Press **Create**.
+2. In Unity: **Edit > Project Settings > Editor**. Check that Asset Serialization is **Force Text** and Version Control is **Visible Meta Files**. They normally are already.
+3. In File Explorer, create these two text files in the project folder (next to the `Assets` folder). Copy their content exactly.
 
 `.gitignore`:
 
@@ -97,91 +108,108 @@ Thumbs.db
 *.otf filter=lfs diff=lfs merge=lfs -text
 ```
 
-4. PowerShell:
+4. In PowerShell, type these lines one by one:
 
 ```powershell
 cd C:\dev\quadplane-vr-trainer
 git init -b main
 git lfs install
 git add .
-git status --short | Select-String -Pattern "Library/|Temp/|\.apk"
+git status --short | Select-String -Pattern "Library/|Temp/"
 git commit -m "Empty Universal 3D project"
 ```
 
-If Git asks "Please tell me who you are", set `git config --global user.name` and `user.email` (a no-reply address keeps yours private; it is stored in every commit).
+If Git asks "Please tell me who you are", set `git config --global user.name` and `git config --global user.email`. A no-reply e-mail address keeps your real one private. It is stored in every commit.
 
-Expect: the Editor opens with `SampleScene`; the `Select-String` line prints nothing; `git log --oneline` shows one commit.
+Expect:
+1. Unity opens with `SampleScene`.
+2. The `Select-String` line prints nothing.
+3. `git log --oneline` shows one commit.
 
 If it fails:
-1. The Editor closes during the first import: delete the folder, create it again outside OneDrive and away from real-time antivirus scanning.
-2. `Library/` paths are staged: the `.gitignore` is misnamed (`.gitignore.txt`). `Rename-Item .gitignore.txt .gitignore`, then `git rm -r --cached .` and `git add .` again.
-3. Fallback: the Hub's **VR Template** also works; it has OpenXR and XR Interaction Toolkit preinstalled (steps 1.5 and 1.8 become checks).
+1. Unity closes during the first import: delete the folder and create the project again, outside OneDrive.
+2. The `Select-String` line prints `Library/` paths: the file got saved as `.gitignore.txt`. Type `Rename-Item .gitignore.txt .gitignore`, then `git rm -r --cached .` and `git add .` again.
+3. Fallback: the Hub's **VR** template also works. It comes with OpenXR and the XR Interaction Toolkit already installed, so steps 1.5 and 1.7 become checks.
 
 ## Step 1.3: Name the app (YOU)
 
-Do: `Edit > Project Settings > Player`: Company Name (no spaces), Product Name `Quadplane VR Trainer`.
+Goal: the game has its name. The name also decides where its log files go.
 
-Expect: values stay. If greyed out, wait for compiling to finish or leave Play mode.
+Do: **Edit > Project Settings > Player**.
+1. Company Name: any name without spaces.
+2. Product Name: `Quadplane VR Trainer`.
 
-## Step 1.4: Meta Quest build profile and Player settings (YOU)
+Expect: the values stay. If they are greyed out, wait for Unity to finish compiling, or stop Play mode.
+
+## Step 1.4: Check the Windows build settings (YOU)
+
+Goal: the project builds a Windows PC game. A new project already does, so this is only a check.
 
 Do:
-1. `File > Build Profiles > Add Build Profile`, select **Meta Quest**, leave Partner Packages unticked, **Add Build Profile**. Select the new profile and switch to it (button **Switch Profile**, **Switch Platform** or **Enable Platform** depending on the version). Accept restarting for the new Input System if asked.
-2. In the profile click **Player Settings** > Android/Meta Quest tab > Other Settings and compare:
+1. Open **File > Build Profiles**. **Windows** must be the active profile. If it is not, select it and press **Switch Platform**.
+2. Press **Player Settings** and open **Other Settings**. Compare:
 
 | Setting | Value |
 | --- | --- |
-| Graphics APIs | Vulkan only |
-| Scripting Backend | IL2CPP |
-| Target Architectures | ARM64 only |
-| Minimum API Level | Android 10 (API 29) |
-| Target API Level | Android 12L (API 32) |
 | Color Space | Linear |
-| Internet Access | Require (the later MAVLink link needs it; harmless now) |
-| Package Name | Override, `com.<yourname>.quadplanetrainer` |
 | Active Input Handling | Input System Package (New) |
 
-Expect: the Meta Quest profile is Active; Package Manager lists **OpenXR Plugin**; every row matches.
+If Unity asks to restart after you change Active Input Handling, press Yes.
 
-If it fails:
-1. Meta Quest greyed out: Android modules missing (step 1.1).
-2. Values not editable: enable the profile's **Player Settings Overrides**.
-3. API 29 or 32 not offered: leave Target API on Automatic; Unity offers the download at the first build.
-4. Fallback: switch to plain **Android** and set the table by hand.
+Expect: Windows is active and both rows match.
 
-## Step 1.5: OpenXR and Meta Quest Support (YOU)
+## Step 1.5: Turn on VR with OpenXR (YOU)
 
-Do: `Edit > Project Settings > XR Plug-in Management`, Android tab:
-1. Tick **OpenXR** (never Oculus). Leave Initialize XR on Startup ticked.
-2. `XR Plug-in Management > OpenXR`, Android tab: Enabled Interaction Profiles **+ Oculus Touch Controller Profile**; OpenXR Feature Groups tick **Meta Quest Support**; its gear: Quest 2 in Target Devices, **Force Remove Internet Permission off**.
-3. Render Mode **Single Pass Instanced / Multi-view**, Latency Optimization **Prioritize Input Polling**, Depth Submission Mode **None** for now, **Offscreen Rendering Only (Vulkan)** on.
-4. `XR Plug-in Management > Project Validation`, Android tab: **Fix All** for red entries; fix yellow ones about graphics API, architecture, scripting backend and input system.
-
-Expect: OpenXR ticked, one interaction profile, Meta Quest Support ticked, no red validation entries.
-
-If it fails:
-1. Meta Quest Support missing: you are on the Windows tab.
-2. A red entry returns after every fix: close Unity, delete the `Library` folder, reopen.
-3. Fallback: build with warnings, never with red errors (the result is a flat 2D app or a black screen).
-
-## Step 1.6: URP settings for Quest 2 (YOU)
+Goal: Unity sends the picture to a VR headset and reads the Touch controllers.
 
 Do:
-1. `Project Settings > Quality`: note the level ticked for Android/Meta Quest and its **Render Pipeline Asset** (usually `Mobile_RPAsset`; assign it if empty).
-2. That URP asset: Depth Texture off, Opaque Texture off, HDR off, Anti Aliasing (MSAA) 4x, Render Scale 1, Main Light shadows off, Additional Lights Disabled.
-3. Its renderer (`Mobile_Renderer`): Rendering Path Forward, Depth Priming Disabled, remove Screen Space Ambient Occlusion if listed.
+1. Open **Edit > Project Settings > XR Plug-in Management**. Click **Install XR Plugin Management** if Unity asks.
+2. Choose the **Windows** tab (the monitor icon). Tick **OpenXR**. Never tick Oculus.
+3. In the left list, click **OpenXR** (under XR Plug-in Management). Stay on the **Windows** tab.
+4. Find **Enabled Interaction Profiles**. Press the **+** below it and pick **Oculus Touch Controller Profile**. This tells Unity you use Quest 2 controllers.
+5. On the same page set **Render Mode** to **Single Pass Instanced**.
+6. If the page has **Play Mode OpenXR Runtime**, set it to **Oculus** (or **Meta**). If it is not there, leave it. Step 1.9 sets the runtime in the Link app instead.
+7. In the left list, click **Project Validation**, Windows tab. Press **Fix All**.
 
-Expect: the Game view still renders; nothing pink.
+Expect: OpenXR ticked on the Windows tab, one interaction profile, no red entries in Project Validation.
 
-If it fails: pink materials mean the quality level has no URP asset. Fallback: skip; an empty scene still reaches 72 fps.
+If it fails:
+1. A red entry comes back after every fix: close Unity, delete the project's `Library` folder, open the project again.
+2. You see a **Meta Quest Support** option: that belongs to the Android tab, which this project does not use. Leave it off.
 
-## Step 1.7: XR Interaction Toolkit and Starter Assets (YOU)
+## Step 1.6: Keep the graphics light (YOU)
 
-Do: `Window > Package Manager > + > Install package by name`: `com.unity.xr.interaction.toolkit` (leave version empty). Accept the input backend restart; answer **No Thanks** to the Interaction Layer Mask Updater. Then the package's **Samples** tab > **Starter Assets** > **Import**. Also accept **Import TMP Essentials** when Unity first asks (or `Window > TextMeshPro > Import TMP Essential Resources`).
+Goal: the picture is cheap to draw, so VR stays smooth. VR draws everything twice (once per eye) at a high frame rate.
 
-Expect: XR Interaction Toolkit 3.x and Input System installed; `Assets/Samples/XR Interaction Toolkit/<version>/Starter Assets/Prefabs` exists.
+Do:
+1. **Edit > Project Settings > Quality**. Note which level is ticked (green) in the **Windows** column, for example **PC**. Click it and note its **Render Pipeline Asset**, for example `PC_RPAsset`.
+2. Click that asset (it is in `Assets/Settings`) and set in the Inspector:
+   1. Depth Texture: off.
+   2. Opaque Texture: off.
+   3. HDR: off.
+   4. Anti Aliasing (MSAA): 4x.
+   5. Render Scale: 1.
+   6. Main Light, Cast Shadows: off.
+   7. Additional Lights: Disabled.
 
-If it fails: Shader Graph compile errors: Project Validation > Fix. Fallback: skip Starter Assets and use `GameObject > XR > XR Origin (VR)` in step 1.8.
+Expect: the Game view still shows the scene, and nothing is pink.
+
+If it fails: pink materials mean the quality level has no URP asset. Put the asset from item 1 into its Render Pipeline Asset field.
+
+## Step 1.7: XR Interaction Toolkit (YOU)
+
+Goal: the ready-made VR player (head and two hands) and its controller input.
+
+Do:
+1. **Window > Package Manager > + > Install package by name**. Type `com.unity.xr.interaction.toolkit`. Leave the version empty. Press Install.
+2. If Unity asks to switch the input system and restart, press Yes.
+3. If it asks about the **Interaction Layer Mask Updater**, press **No Thanks**.
+4. In Package Manager, select XR Interaction Toolkit, open its **Samples** tab, and press **Import** next to **Starter Assets**.
+5. When Unity first asks to **Import TMP Essentials**, accept. If you missed it: **Window > TextMeshPro > Import TMP Essential Resources**.
+
+Expect: XR Interaction Toolkit 3.x is installed, and the folder `Assets/Samples/XR Interaction Toolkit/<version>/Starter Assets/Prefabs` exists.
+
+If it fails: red errors about Shader Graph: **Project Validation > Fix All**. Fallback: skip Starter Assets and use **GameObject > XR > XR Origin (VR)** in step 1.8.
 
 ## Step 1.8: The game scene (AI)
 
@@ -195,67 +223,152 @@ Expect: Hierarchy has the XR Origin with `Camera Offset` and `Main Camera`, a Di
 
 If it fails: "two cameras tagged MainCamera": delete the original camera. Prefab shows missing scripts: re-import Starter Assets. Fallback: `GameObject > XR > XR Origin (VR)`.
 
-## Step 1.9: Headset developer mode and USB (YOU)
+## Step 1.9: Connect the headset with Link (YOU)
+
+Goal: the PC can show VR in your Quest 2.
 
 Do:
-1. developers.meta.com with the headset's Meta account (18 or older): verify the account (SMS or payment card) and create a developer team (any name).
-2. Phone, **Meta Horizon** app > headset > Headset Settings > **Developer Mode** on.
-3. Install **Oculus ADB Drivers** (Meta developer downloads, right-click the `.inf` > Install) and **Meta Quest Developer Hub**.
-4. Connect the headset by the USB-C data cable, put it on, accept **Allow USB debugging** with **Always allow from this computer**.
-5. PowerShell (path from `Edit > Preferences > External Tools`, folder `platform-tools`):
+1. Open the **Meta Horizon Link** app on the PC.
+2. Make it the PC's VR system: **Settings > General > OpenXR Runtime**, press **Set Meta Horizon Link as active** (if it already says it is active, skip this).
+3. Set the frame rate: **Devices > Quest 2 > Graphics Preferences > Refresh Rate: 72 Hz**. All frame-rate numbers in these skills assume 72. You can try 90 later.
+4. Connect the headset:
+   - **Cable:** plug the Link cable into the headset and into a fast (USB 3) port on the PC.
+   - **Air Link:** headset and PC on the same network, PC ideally on a network cable, headset on 5 GHz Wi-Fi.
+5. Put the headset on. Open **Quick Settings** (click the clock on the menu bar), choose **Link** (or **Quest Link**), pick your PC, and press **Launch**.
+
+Expect: the headset shows the grey Link home environment. The Link app on the PC shows the Quest 2 as connected.
+
+If it fails:
+1. The headset does not find the PC: check the Link app is open on the PC, and try another cable or USB port. Many cables only charge.
+2. The Link app says the graphics card is not supported: Link needs a stronger graphics card. Check Meta's list of supported graphics cards.
+3. Air Link stutters: use the cable. Air Link depends on the Wi-Fi.
+
+## Step 1.10: See the game in the headset (YOU)
+
+Goal: press Play in Unity and stand in the scene.
+
+Do:
+1. Keep the headset in Link (step 1.9).
+2. In Unity, open `Assets/Scenes/Game.unity` and press **Play**.
+3. Put the headset on and test:
+   1. Look around.
+   2. Take a step to the side.
+   3. Close one eye, then the other. Both eyes must see the scene.
+4. Press **Play** again in Unity to stop.
+
+Expect: you stand on a grey floor with three cubes around you, at a natural height. The view follows your head smoothly.
+
+If it fails:
+1. The Game view moves but the headset stays in the Link home: OpenXR is not ticked on the **Windows** tab (step 1.5), or Link is not the active OpenXR runtime (step 1.9, item 2).
+2. Red error "Failed to initialize OpenXR" or similar in the Console: start Link in the headset first, then press Play.
+3. Only one eye shows the scene: set Render Mode to **Multi-pass** (step 1.5) to test.
+4. The floor is at chest height: redo the floor and boundary setup in the headset.
+
+### The PC build and the frame rate
+
+Play mode in Unity is slower than the finished game, so the frame rate is measured on a real build.
+
+Do:
+1. Open **File > Build Profiles**, keep **Windows**, untick **Development Build**.
+2. Press **Build And Run**. When asked for a folder, make a folder `Builds\Game` inside the project and choose it. Unity builds `Quadplane VR Trainer.exe` and starts it. With Link running, it appears in the headset.
+3. Turn on the frame-rate display: open `C:\Program Files\Oculus\Support\oculus-diagnostics\OculusDebugTool.exe`, set **Performance HUD** to **Performance Summary**. The numbers appear in the headset.
+4. Watch the app frame rate for one minute.
+5. Close the game: press Alt+F4 on the PC, or quit from the Meta menu in the headset.
+
+Expect: 72 fps, steady (71 to 72 is fine).
+
+If it fails (clearly below 72 in this empty scene):
+1. **Development Build** is still ticked.
+2. Anti Aliasing (MSAA) is above 4x (step 1.6).
+3. Air Link: try the cable.
+4. If Oculus Debug Tool is not in that folder, look in the folder where the Link app is installed, under `Support\oculus-diagnostics`.
+
+From now on, every **Build And Run** in these skills means this: a Windows build, started on the PC, seen in the headset through Link.
+
+### Where the game writes its messages
+
+`Debug.Log` messages (frame rate, errors, test lines) go to:
+1. **Play mode:** the Unity **Console** window.
+2. **A built game:** the file `Player.log` in `%USERPROFILE%\AppData\LocalLow\<Company Name>\Quadplane VR Trainer\` (Company Name from step 1.3). To watch it live in PowerShell:
 
 ```powershell
-$adb = "C:\Program Files\Unity\Hub\Editor\<version>\Editor\Data\PlaybackEngines\AndroidPlayer\SDK\platform-tools\adb.exe"
-& $adb devices
+Get-Content "$env:USERPROFILE\AppData\LocalLow\<Company Name>\Quadplane VR Trainer\Player.log" -Wait
 ```
 
-Expect: one line ending in `device`.
+## Step 1.11: Add Unity AI and the skills (YOU)
 
-If it fails: empty list: another cable (many are charge-only), another port, reinstall the driver. `unauthorized`: accept the prompt in the headset (enable **MTP Notification** under Settings > Developer, replug). `offline`: `& $adb kill-server`, `& $adb start-server`, replug.
-
-## Step 1.10: Build And Run, and check (YOU)
+Goal: Unity AI Assistant is in the project and knows this game's skills.
 
 Do:
-1. `File > Build Profiles`, Meta Quest profile, Run Device: Refresh and pick the headset, tick Development Build, **Build And Run**, save as `Builds/game.apk`. The first IL2CPP build takes 10 to 20 minutes.
-2. In the headset: look around, step sideways, close one eye then the other. Leave the app, open **Library > Unknown Sources**, start `Quadplane VR Trainer` again with the cable unplugged.
-3. Frame rate: Meta Quest Developer Hub > Device Manager > OVR Metrics Tool > Install, switch on Metrics HUD (install it before starting the app). Rebuild with Development Build off and read FPS for 60 s.
+1. Save a restore point. In PowerShell, in the project folder:
 
-Expect: stereo view on the grey plane with three cubes at natural eye height, tracking without lag; the app starts standalone; 72 fps steady.
+   ```powershell
+   git add -A
+   git commit -m "VR over Link working"
+   ```
+
+2. Install Unity AI Assistant:
+   1. Click the **AI** button in the Unity toolbar. If there is none, use **Window > Package Manager > + > Install package by name** and type `com.unity.ai.assistant`.
+   2. Sign in with your Unity ID.
+   3. If the Assistant asks to link the project to Unity Cloud, say yes. This is only for Unity AI. Git stays your backup.
+   4. Unity AI uses credits. Unity Personal gets some free trial credits. After that it needs a paid credit plan.
+3. Copy the skills into the project. In PowerShell:
+
+   ```powershell
+   Copy-Item -Recurse "D:\a Bell\VR-Quadplane-Trainer\VR-Quadplane-Trainer\unity-ai-game\Assets\AIAssistantSkills" "C:\dev\quadplane-vr-trainer\Assets\"
+   ```
+
+   Check that the file `C:\dev\quadplane-vr-trainer\Assets\AIAssistantSkills\game-trainer\SKILL.md` now exists.
+   Copy only this pack. Do not also copy the older `unity-ai` folder: it describes a different project setup.
+4. Allow the skills:
+   1. Open **Edit > Preferences > AI > Skills**. In some versions it is **Edit > Project Settings > AI > Skills**.
+   2. New skills start as **Deny**. Set all fourteen `game-...` skills (`game-trainer` and `game-01` to `game-13`) to **Allow**.
+5. Check that nothing broke: press **Play** with the headset in Link. The scene must still show in the headset.
+6. Save another restore point:
+
+   ```powershell
+   git add -A
+   git commit -m "Unity AI and game skills"
+   ```
+
+7. Test the Assistant. Switch it to **Ask** mode and type:
+   *Which skill builds the simulated autopilot, and what is our Unity axis convention?*
+
+Expect:
+1. The Skills page lists fourteen `game-...` skills (`game-trainer` and `game-01` to `game-13`), all on Allow, with no error next to them.
+2. The answer names `game-03-simulator` and says x = East, y = Up, z = North.
+3. The scene still shows in the headset.
 
 If it fails:
-1. A flat window in the home environment: OpenXR or Meta Quest Support not enabled on the Android tab (1.5).
-2. Black screen or endless loading dots: scene not in the list, Graphics API not Vulkan only, red validation entries. Read `& $adb logcat -s Unity`.
-3. One eye only: set Render Mode to Multi-pass to test; a custom shader lacks single-pass support.
-4. `INSTALL_FAILED_UPDATE_INCOMPATIBLE`: `& $adb uninstall com.<yourname>.quadplanetrainer`.
-5. Below 72 fps in this empty scene: Development Build still on, or MSAA above 4x, or battery saver.
+1. The skills are not listed: check that the folder is inside `Assets`, and that each file is named exactly `SKILL.md`. Then close and reopen Unity.
+2. The answer is wrong or generic: the skills are still on Deny. Go back to item 4.
+3. Unity becomes slow or shows red errors after installing the Assistant: remove the package in Package Manager. You can still do every step by hand from the skill files.
 
-## Step 1.11: Unity AI and this skill pack (YOU)
-
-Do:
-1. Commit: `git add -A`, `git commit -m "Quest build working"`.
-2. Install the Assistant (AI toolbar button or Package Manager `com.unity.ai.assistant`), sign in with the Unity ID, link the project to Unity Cloud when the Assistant asks (linking is not Unity Version Control; Git stays). Unity Personal gets trial credits, then a paid credit plan; use Ask and Plan modes for questions, Agent mode for steps marked AI or CHECK.
-3. Copy the folder `unity-ai-game/Assets/AIAssistantSkills` from the project docs into the project's `Assets` folder, so that `Assets/AIAssistantSkills/game-trainer/SKILL.md` exists. Copy only this pack: the older `unity-ai` pack (skills `vr-quadplane-trainer`, `vr-trainer-phase-NN`) describes the SITL-first order and must not be in the same project.
-4. `Edit > Preferences > AI > Skills` (or `Project Settings > AI > Skills`): set the nine `game-...` skills to **Allow**.
-5. Build And Run once more (the Assistant package is Editor-only; this checks it broke nothing). Commit: `git add -A`, `git commit -m "Unity AI and game skills"`.
-6. Ask mode test: *"Which skill builds the simulated autopilot, and what is our Unity axis convention?"*
-
-Expect: nine skills listed, none with a parse issue; the answer names `game-03-simulator` and x = East, y = Up, z = North; the build still runs.
-
-If it fails:
-1. Skills missing: the folder must sit under `Assets` and each file be named exactly `SKILL.md`; restart the Editor.
-2. Editor slows down or a compile error appears after installing the Assistant: remove the package; Claude Code with the Unity CLI can do the AI steps instead, or do them by hand from the skills.
-3. Fallback: no AI tool at all. Every AI step in these skills is complete enough to do by hand.
+How to use the Assistant from now on:
+1. **Ask** mode: questions and explanations. Cheap.
+2. **Plan** mode: see what a step would do before anything changes. Cheap.
+3. **Agent** mode: lets it do steps marked **AI** or **CHECK**. Costs more credits.
+4. Name one step per message, for example: *game-02, step 2.1 only.*
+5. Commit before each step, so you can go back if it goes wrong.
 
 ## Stage 1 checkpoint
 
+Stage 1 is done when all five are true:
+
 | # | Test | Pass |
 | --- | --- | --- |
-| 1 | `& $adb devices` | One `device` line |
-| 2 | Project Validation, Android | No red entries |
-| 3 | Build And Run `Game` | App runs standalone, stereo, tracked, 72 fps |
-| 4 | Unity AI Ask-mode test | Correct answer from the skills |
-| 5 | `git status` | Clean; tag it: `git tag stage-1` |
+| 1 | Project Validation, Windows tab | No red entries |
+| 2 | Press Play with the headset in Link | You stand in the scene, both eyes, head tracking smooth |
+| 3 | Build And Run, Oculus Debug Tool HUD | 72 fps steady |
+| 4 | Unity AI, Ask-mode test question | Right answer (step 1.11) |
+| 5 | `git status` in PowerShell | Says nothing to commit. Then mark this point: `git tag stage-1` |
 
-## Record
+## Write down
 
-Unity Editor version, package versions (OpenXR, XR Interaction Toolkit, Input System, URP), package name, adb path, measured fps, Horizon OS version, Unity AI version.
+Keep these in a text file, for later stages and for your report:
+1. Unity Editor version (Unity Hub shows it).
+2. Package versions from Package Manager: OpenXR, XR Interaction Toolkit, Input System, URP.
+3. Meta Horizon Link app version, and cable or Air Link.
+4. Graphics card model.
+5. The FPS you measured.
+6. The Unity AI Assistant version.

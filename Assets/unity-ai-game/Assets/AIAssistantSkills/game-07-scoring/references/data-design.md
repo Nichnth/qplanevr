@@ -30,7 +30,7 @@ Columns (25 Hz, all numbers with `.` as decimal separator, no thousands separato
 | 23 | `link_ok` | 0/1 | Position telemetry younger than 0.5 s |
 | 24 | `frame_ms` | ms | Unity frame time, for hitch diagnosis |
 
-Vehicle-state metrics use only rows with `fresh = 1` and the vehicle clock (`boot_ms`), so Wi-Fi jitter does not distort times. Stick and limit metrics use all rows and `t_s`.
+Vehicle-state metrics use only rows with `fresh = 1` and the vehicle clock (`boot_ms`), so network jitter does not distort times. Stick and limit metrics use all rows and `t_s`.
 
 ## Per-run summary (`runs.csv`, one row per run, append-only)
 

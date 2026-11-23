@@ -77,7 +77,7 @@ If it fails: text as boxes: import TMP Essential Resources. Invisible in the hea
 
 Do:
 1. Editor: Play, click into the Game view, try W/S, A/D, arrows, hold Space, Q/E, R, T.
-2. Headset: Build And Run (`File > Build Profiles`, only `Game` ticked). Try every control of the layout table.
+2. Headset: start Link in the headset, press Play in Unity, put the headset on. Try every control of the layout table.
 
 Expect:
 - Left stick up raises THR, which stays when released; left stick click sets 50 percent.
@@ -86,7 +86,7 @@ Expect:
 - Y and X step SB, the left grip flips SD, and `ch8` follows the mode table.
 
 If it fails:
-1. Keyboard works, headset does not: the binding paths do not resolve on your package version. Add a temporary line `Debug.Log("bindings " + leftStick.controls.Count);` at the end of `OnEnable`, build, and read `adb logcat -s Unity`. If it prints 0, replace the bindings in the Inspector with the explicit Oculus Touch control names, for example `<XRController>{LeftHand}/thumbstick`, `<XRController>{RightHand}/primaryButton`, `<XRController>{LeftHand}/gripPressed`, `<XRController>{LeftHand}/thumbstickClicked`. Remove the log line afterwards.
+1. Keyboard works, headset does not: the binding paths do not resolve on your package version. Add a temporary line `Debug.Log("bindings " + leftStick.controls.Count);` at the end of `OnEnable`, press Play with the headset in Link, and read the Console. If it prints 0, replace the bindings in the Inspector with the explicit Oculus Touch control names, for example `<XRController>{LeftHand}/thumbstick`, `<XRController>{RightHand}/primaryButton`, `<XRController>{LeftHand}/gripPressed`, `<XRController>{LeftHand}/thumbstickClicked`. Remove the log line afterwards.
 2. You still move or turn: step 2.4 is incomplete.
 3. Pitch the wrong way round for you: tick `Pitch Reversed`. Do not reverse the other axes.
 4. Fallback: `Throttle Style` Sprung, and keep testing with the keyboard until the bindings work.

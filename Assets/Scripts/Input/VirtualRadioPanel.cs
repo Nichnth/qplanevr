@@ -1,0 +1,27 @@
+using TMPro;
+using UnityEngine;
+
+// Shows the virtual radio state and the controller layout on a world-space text.
+public class VirtualRadioPanel : MonoBehaviour
+{
+    public VirtualRadio radio;
+    public TMP_Text text;
+    public bool showHelp = true;
+    float next;
+
+    public const string Help =
+        "Left stick: throttle (up/down, stays put)  yaw (left/right)\n" +
+        "Left stick click: throttle to the middle\n" +
+        "Right stick: pitch and roll\n" +
+        "A (hold): switch SA  ARM / DISARM\n" +
+        "Y / X: switch SB up / down     Left grip: switch SD\n" +
+        "B: how-to panel (SE)     Right stick click: recentre\n" +
+        "Right grip: FPV panel     Left menu: move FPV panel";
+
+    void Update()
+    {
+        if (radio == null || text == null || Time.unscaledTime < next) return;
+        next = Time.unscaledTime + 0.2f;
+        text.text = "RADIO (Touch controllers)\n" + radio.Status + (showHelp ? "\n\n" + Help : "");
+    }
+}

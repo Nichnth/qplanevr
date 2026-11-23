@@ -19,7 +19,7 @@ Check and report that `Game.unity` contains `Mavlink` (with **Mav Link Bridge** 
 
 ### 4.1.1 Frame-rate logger (AI)
 
-Do: create `Assets/Scripts/FpsLogger.cs` from `references/scripts.md`; add it to `Mavlink`. Build And Run; in PowerShell read `adb logcat -s Unity`.
+Do: create `Assets/Scripts/FpsLogger.cs` from `references/scripts.md`; add it to `Mavlink`. Build And Run (headset in Link) and watch `Player.log` (stage 1 step 1.10, "Where the game writes its messages").
 
 Expect: every 5 s `FPS avg 72.x, worst frame about 14 ms`. Write this baseline down.
 
@@ -28,22 +28,18 @@ If it fails: no lines: the scene in the build is not `Game`. Below 72 already: d
 ### 4.1.2 Render settings (YOU)
 
 Do:
-1. `Project Settings > XR Plug-in Management > OpenXR`, Android: Render Mode **Single Pass Instanced / Multi-view**; Depth Submission Mode **Depth 16 bit** (if distant ground markings flicker later, use **Depth 24 bit**).
-2. URP asset of the Android quality level: MSAA 4x, HDR off, Render Scale 1, Depth Texture off, Opaque Texture off, main light shadows off, additional lights Disabled.
+1. `Project Settings > XR Plug-in Management > OpenXR`, Windows tab: Render Mode **Single Pass Instanced**; Depth Submission Mode **Depth 16 bit** (if distant ground markings flicker later, use **Depth 24 bit**).
+2. URP asset of the Windows quality level (stage 1 step 1.6): MSAA 4x, HDR off, Render Scale 1, Depth Texture off, Opaque Texture off, main light shadows off, additional lights Disabled.
 3. `Main Camera` under the XR Origin: Post Processing off.
-4. Build profile: **Texture Compression ASTC**. Every texture you add: mipmaps on, Max Size 1024 (2048 at most).
+4. Every texture you add: mipmaps on, Max Size 1024 (2048 at most).
 
 Expect: both eyes render, smoother edges, fps equal or better than the baseline.
 
 If it fails: one eye black: a non-URP shader; use URP Lit, Simple Lit or Unlit materials only.
 
-### 4.1.3 Fixed foveated rendering (YOU, then AI)
+### 4.1.3 (Not used)
 
-Do: OpenXR feature list (Android tab) tick **Foveated Rendering**, its gear: method **Foveated rendering (SRP API)** (YOU). Create `Assets/Scripts/FoveationStarter.cs` from `references/scripts.md` and add it to `Mavlink`, `Level` 0.5 (AI).
-
-Expect: log line `Foveation level set to 0.5`; corners of the view slightly coarser, centre unchanged.
-
-If it fails: artefacts or no gain: set `Level` 0 and carry on; foveation is a reserve for stage 5.
+Fixed foveated rendering is a feature for games that run on the headset itself. This game runs on the PC, so there is nothing to do here.
 
 ### 4.1.4 Budget (YOU)
 
@@ -155,7 +151,7 @@ If it fails: flies tail-first or banks the wrong way: rotate `Visual`, never cha
 
 ### 4.4.2 Real aircraft model (YOU, optional now)
 
-Get a model of the real aircraft from its maker or owner with written permission, model it yourself in Blender at real size (under 30,000 triangles, each prop and surface a separate object with its origin on the hinge or shaft), or download one whose licence allows research use, publication and redistribution in an APK (keep the licence text next to it). Never use an AI-generated or game-ripped model. Import as FBX into `Assets/Models/`, match the wingspan to the placeholder via the import Scale Factor, put it inside `Visual`, and move the hinge and hub empties onto the real hinge lines and shafts with the meshes as their children.
+Get a model of the real aircraft from its maker or owner with written permission, model it yourself in Blender at real size (under 30,000 triangles, each prop and surface a separate object with its origin on the hinge or shaft), or download one whose licence allows research use, publication and redistribution in a game build (keep the licence text next to it). Never use an AI-generated or game-ripped model. Import as FBX into `Assets/Models/`, match the wingspan to the placeholder via the import Scale Factor, put it inside `Visual`, and move the hinge and hub empties onto the real hinge lines and shafts with the meshes as their children.
 
 ## Step 4.5: Props and control surfaces (AI, then CHECK)
 
@@ -208,13 +204,13 @@ Expect: 12 of 12 at 50 m, at least 10 of 12 at 150 m; 300 m is recorded only.
 
 If it fails, in order: stronger colour contrast top versus underside; `Min Light Deg` 0.15; `LightsAndScale` with `Max Scale` 1.5. Fallback: keep lessons within 100 m.
 
-## Step 4.8: Performance on the headset (YOU)
+## Step 4.8: Performance (YOU)
 
-Do: Build And Run, five-minute flight (take-off, hover, transition, two circuits, back-transition, landing), turning to follow the aircraft, with `adb logcat -s Unity` for the logger.
+Do: Build And Run, five-minute flight (take-off, hover, transition, two circuits, back-transition, landing), turning to follow the aircraft. Watch the Oculus Debug Tool Performance HUD, and afterwards read the `FPS avg` lines in `Player.log`.
 
 Expect: every 5 s line 70 or more.
 
-If it fails: set Render Scale 0.7 for one build: if fps recovers it is the GPU (check post-processing, HDR, shadows, transparent objects; foveation on), otherwise the CPU (share materials, Static scenery, no per-frame logging). Fallback: hangar, windsock, placeholder aircraft, Render Scale 0.85.
+If it fails: set Render Scale 0.7 for one build: if fps recovers it is the GPU (check post-processing, HDR, shadows, transparent objects), otherwise the CPU (share materials, Static scenery, no per-frame logging). Fallback: hangar, windsock, placeholder aircraft, Render Scale 0.85.
 
 Commit: `git add -A`, `git commit -m "Stage 4: airfield and ground view"`, `git tag stage-4`.
 
