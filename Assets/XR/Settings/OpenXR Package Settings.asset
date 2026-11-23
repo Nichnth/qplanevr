@@ -154,34 +154,34 @@ MonoBehaviour:
   m_Name: Standalone
   m_EditorClassIdentifier: Unity.XR.OpenXR::UnityEngine.XR.OpenXR.OpenXRSettings
   features:
-  - {fileID: -8836612301771593069}
-  - {fileID: -3097787462943142786}
-  - {fileID: 7370106939178338924}
-  - {fileID: 894111796402419303}
-  - {fileID: 3088632079376986364}
   - {fileID: 1005474345798809070}
-  - {fileID: 5054692133383815908}
-  - {fileID: 722427096549907624}
-  - {fileID: 2656317460184601786}
-  - {fileID: 6999466319781936417}
-  - {fileID: -1649394959017524047}
-  - {fileID: 2942938649607024861}
-  - {fileID: -8985195974041205754}
+  - {fileID: 7370106939178338924}
   - {fileID: 406286148794674190}
-  - {fileID: -2294509409436382762}
-  - {fileID: 682624303168268471}
-  - {fileID: 5716486706162832602}
+  - {fileID: -1649394959017524047}
   - {fileID: -4452679790820673383}
+  - {fileID: 5054692133383815908}
   - {fileID: 5001343520004302804}
-  - {fileID: -2879683306447395936}
+  - {fileID: 2942938649607024861}
   - {fileID: -8376611022536093653}
+  - {fileID: 3088632079376986364}
+  - {fileID: 2656317460184601786}
+  - {fileID: 682624303168268471}
+  - {fileID: 722427096549907624}
+  - {fileID: 6999466319781936417}
+  - {fileID: -2879683306447395936}
+  - {fileID: -3097787462943142786}
+  - {fileID: 5716486706162832602}
+  - {fileID: 894111796402419303}
+  - {fileID: -8836612301771593069}
+  - {fileID: -2294509409436382762}
+  - {fileID: -8985195974041205754}
   customLoaderName: 
   m_renderMode: 1
   m_latencyOptimization: 0
   m_autoColorSubmissionMode: 1
   m_colorSubmissionModes:
     m_List: 00000000
-  m_depthSubmissionMode: 0
+  m_depthSubmissionMode: 1
   m_spacewarpMotionVectorTextureFormat: 0
   m_optimizeBufferDiscards: 0
   m_symmetricProjection: 0
