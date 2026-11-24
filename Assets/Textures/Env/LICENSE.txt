@@ -1,0 +1,5 @@
+Textures from Poly Haven (https://polyhaven.com), licence CC0 1.0 (public domain), downloaded 2026-11-24:
+- aerial_grass_rock  https://polyhaven.com/a/aerial_grass_rock
+- asphalt_02         https://polyhaven.com/a/asphalt_02
+- concrete_floor_02  https://polyhaven.com/a/concrete_floor_02
+PadConcrete.png (in Assets/Textures) = concrete_floor_02 with painted markings drawn by a script.
