@@ -1,0 +1,187 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b33f0f02aecceda3bb1ae01670994bad, type: 3}
+  m_Name: S2
+  m_EditorClassIdentifier: Assembly-CSharp::ScenarioDefinition
+  id: S2
+  title: 2. Hover and hover manoeuvres
+  briefing: 'Lesson 2: hover. You fly in QHOVER. It keeps the aircraft level and
+    holds the height with the throttle in the middle, but it does not hold the position:
+    the aircraft drifts and you correct the drift with the right stick. You will
+    hold a hover, slide sideways, turn, and land on the pad.'
+  objectives:
+  - title: Arm the motors
+    kind: 0
+    modes: 12000000
+    center: {x: 0, y: 0, z: 0}
+    halfSize: {x: 5, y: 5, z: 2}
+    holdSeconds: 0
+    value: 0
+    tolerance: 15
+    scored: 1
+    logKind: takeoff
+    showVisual: 0
+    helpAfterSeconds: 30
+    timeoutSeconds: 0
+    howTo: 'Select QHOVER: SD up, SB middle. The mode name shows on the banner below
+      the panel. Pull the throttle stick fully down. Flip SA to ARM. The lift motors
+      start to spin slowly.'
+    hint: 'Nothing happens? Read the message line on the banner. Usual causes: the
+      throttle is not fully down, the mode is wrong, or the simulator is still starting
+      (wait 30 seconds). If SA was already at ARM, flip it to DISARM and back to
+      ARM.'
+  - title: Hover in the box
+    kind: 2
+    modes: 12000000
+    center: {x: 0, y: 0, z: 6}
+    halfSize: {x: 3, y: 3, z: 1.5}
+    holdSeconds: 10
+    value: 0
+    tolerance: 15
+    scored: 1
+    logKind: hover
+    showVisual: 1
+    helpAfterSeconds: 45
+    timeoutSeconds: 180
+    howTo: 'Raise the throttle above the middle. When the aircraft reaches the yellow
+      box at 6 m, bring the throttle back to the middle. QHOVER does not hold position:
+      watch for drift and correct it early with small right-stick inputs. Stay in
+      the box for 10 seconds.'
+    hint: Correct drift before it builds up. Short, small stick inputs, then centre.
+  - title: Slide right
+    kind: 2
+    modes: 12000000
+    center: {x: 0, y: 10, z: 6}
+    halfSize: {x: 3, y: 3, z: 1.5}
+    holdSeconds: 5
+    value: 0
+    tolerance: 15
+    scored: 1
+    logKind: hover
+    showVisual: 1
+    helpAfterSeconds: 45
+    timeoutSeconds: 180
+    howTo: 'Slide the aircraft 10 m to the right: hold a little right stick until
+      it moves, then centre the stick and stop it inside the yellow box with a little
+      left stick. Hold for 5 seconds.'
+    hint: The nose points away from you, so the aircraft's right is your right.
+  - title: Slide back
+    kind: 2
+    modes: 12000000
+    center: {x: 0, y: 0, z: 6}
+    halfSize: {x: 3, y: 3, z: 1.5}
+    holdSeconds: 5
+    value: 0
+    tolerance: 15
+    scored: 1
+    logKind: hover
+    showVisual: 1
+    helpAfterSeconds: 45
+    timeoutSeconds: 180
+    howTo: Slide back to the left into the yellow box above the pad and hold for
+      5 seconds.
+    hint: 'Start stopping early: the aircraft keeps moving after you centre the stick.'
+  - title: Turn left 90 degrees
+    kind: 4
+    modes: 12000000
+    center: {x: 0, y: 0, z: 0}
+    halfSize: {x: 5, y: 5, z: 2}
+    holdSeconds: 3
+    value: -90
+    tolerance: 15
+    scored: 1
+    logKind: hover
+    showVisual: 1
+    helpAfterSeconds: 40
+    timeoutSeconds: 150
+    howTo: Turn the nose to the left with the left stick (yaw) until it points at
+      the yellow pole on your left. Hold it there for 3 seconds. Keep the height
+      with the throttle in the middle.
+    hint: With the nose pointing left, the aircraft's right is now towards you. Small
+      inputs.
+  - title: Turn back
+    kind: 4
+    modes: 12000000
+    center: {x: 0, y: 0, z: 0}
+    halfSize: {x: 5, y: 5, z: 2}
+    holdSeconds: 3
+    value: 0
+    tolerance: 15
+    scored: 1
+    logKind: hover
+    showVisual: 1
+    helpAfterSeconds: 40
+    timeoutSeconds: 150
+    howTo: Turn the nose back to the right until it points away from you, at the
+      yellow pole beyond the pad. Hold for 3 seconds.
+    hint: Yaw right with the left stick. Stop the turn a little early; it keeps turning
+      briefly.
+  - title: Over the pad, low
+    kind: 2
+    modes: 12000000
+    center: {x: 0, y: 0, z: 3}
+    halfSize: {x: 2, y: 2, z: 1.5}
+    holdSeconds: 3
+    value: 0
+    tolerance: 15
+    scored: 1
+    logKind: hover
+    showVisual: 1
+    helpAfterSeconds: 45
+    timeoutSeconds: 180
+    howTo: 'Bring the aircraft over the pad at about 3 m: lower the throttle a little
+      to descend, then centre it. Hold for 3 seconds inside the yellow box.'
+    hint: Near the ground, make only small corrections.
+  - title: Land on the pad
+    kind: 6
+    modes: 
+    center: {x: 0, y: 0, z: 0}
+    halfSize: {x: 5, y: 5, z: 2}
+    holdSeconds: 0
+    value: 2.5
+    tolerance: 1.5
+    scored: 1
+    logKind: landing
+    showVisual: 1
+    helpAfterSeconds: 60
+    timeoutSeconds: 180
+    howTo: Lower the throttle a little below the middle. The aircraft descends slowly.
+      Keep it over the pad with small right-stick corrections. When it touches down,
+      pull the throttle fully down.
+    hint: Coming down too fast? Move the throttle back towards the middle. The ring
+      on the pad shows the landing area.
+  - title: Disarm
+    kind: 7
+    modes: 
+    center: {x: 0, y: 0, z: 0}
+    halfSize: {x: 5, y: 5, z: 2}
+    holdSeconds: 0
+    value: 0
+    tolerance: 15
+    scored: 1
+    logKind: landing
+    showVisual: 0
+    helpAfterSeconds: 20
+    timeoutSeconds: 120
+    howTo: Flip SA to DISARM. The motors stop. Well done.
+    hint: If the motors have already stopped by themselves, still flip SA to DISARM,
+      so that the next arming works.
+  limits:
+    maxAltitude: 15
+    maxDistance: 30
+    maxBankHover: 30
+    maxBankFixedWing: 55
+    minAltFixedWing: 15
+    maxTouchdownSpeed: 3
+    timeLimit: 420
+    allowedModes: 1100000012000000130000001400000015000000
+    warnFraction: 0.8
