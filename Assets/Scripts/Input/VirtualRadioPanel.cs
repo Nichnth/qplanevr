@@ -14,7 +14,8 @@ public class VirtualRadioPanel : MonoBehaviour
         "Left stick click: throttle to the middle\n" +
         "Right stick: pitch and roll\n" +
         "A (hold): switch SA  ARM / DISARM\n" +
-        "Y / X: switch SB up / down     Left grip: switch SD\n" +
+        "Y / X: switch SB up / down\n" +
+        "Left grip: tap = switch SD, hold = QRTL (go home)\n" +
         "B: how-to panel (SE)     Right stick click: recentre\n" +
         "Right grip: FPV panel     Left menu: move FPV panel";
 

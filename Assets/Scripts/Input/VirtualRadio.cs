@@ -17,6 +17,7 @@ public class VirtualRadio : MonoBehaviour
     public bool pitchReversed;                    // tick if pulling back makes the nose go down
     [Header("Switches")]
     public float armHoldSeconds = 0.5f;           // A must be held this long to flip SA
+    public float rtlHoldSeconds = 0.6f;           // left grip: tap flips SD, hold this long = QRTL (SD down, SB middle)
     public ushort[] modePwm = { 1165, 1295, 1425, 1555, 1685, 1815 };   // slot centres, Phase 5
     public bool keyboardInEditor = true;
 
@@ -40,8 +41,8 @@ public class VirtualRadio : MonoBehaviour
     public string Status { get; private set; } = "";
 
     readonly ushort[] pwm = { 1500, 1500, 1000, 1500, 65535, 65535, 1000, 1165 };
-    float aHeld, nextStatus;
-    bool aDone;
+    float aHeld, nextStatus, gripHeld;
+    bool aDone, gripDone;
     static readonly string[] SbName = { "up", "middle", "down" };
 
     // Same accessor Phase 9 step 9.3.2 adds to RcInput: 0 roll, 1 pitch, 2 throttle, 3 yaw, ... 7 mode.
@@ -68,7 +69,18 @@ public class VirtualRadio : MonoBehaviour
         Vector2 l = leftStick.ReadValue<Vector2>(), r = rightStick.ReadValue<Vector2>();
         bool a = buttonA.IsPressed();
         bool sbUp = buttonY.WasPressedThisFrame(), sbDown = buttonX.WasPressedThisFrame();
-        bool sdFlip = leftGrip.WasPressedThisFrame(), mid = leftStickClick.WasPressedThisFrame();
+        bool mid = leftStickClick.WasPressedThisFrame();
+        bool sdFlip = false, rtl = false;
+        if (leftGrip.IsPressed())                 // acts on release (tap) or after the hold, so no mode in between
+        {
+            gripHeld += dt;
+            if (!gripDone && gripHeld >= rtlHoldSeconds) { rtl = true; gripDone = true; }
+        }
+        else
+        {
+            if (gripHeld > 0f && !gripDone) sdFlip = true;
+            gripHeld = 0f; gripDone = false;
+        }
 
         Keyboard k = keyboardInEditor && Application.isEditor ? Keyboard.current : null;
         if (k != null)
@@ -80,11 +92,13 @@ public class VirtualRadio : MonoBehaviour
             a |= k.spaceKey.isPressed;
             sbUp |= k.qKey.wasPressedThisFrame; sbDown |= k.eKey.wasPressedThisFrame;
             sdFlip |= k.rKey.wasPressedThisFrame; mid |= k.tKey.wasPressedThisFrame;
+            rtl |= k.gKey.wasPressedThisFrame;
         }
 
         if (sbUp) SB = Mathf.Max(0, SB - 1);
         if (sbDown) SB = Mathf.Min(2, SB + 1);
         if (sdFlip) SD = !SD;
+        if (rtl) { SD = true; SB = 1; }           // QRTL in one step
         if (a)
         {
             aHeld += dt;
