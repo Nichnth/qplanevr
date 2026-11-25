@@ -2,16 +2,15 @@ using UnityEngine;
 
 // Generated windsock on the existing Windsock object: a banded cloth sock (orange and white) on a swivel ring.
 // It turns downwind, fills out with wind speed (straight at Full Speed, 15 kt by default), hangs limp in
-// calm air and flutters in gusts. Wind comes from the stand-in simulator's airframe asset when set, otherwise
-// from Wind Speed / Wind From Deg here (set them to SIM_WIND_SPD / SIM_WIND_DIR when SITL runs, stage 9).
+// calm air and flutters in gusts. Wind comes from Wind Speed / Wind From Deg here: keep them equal to SITL's
+// SIM_WIND_SPD / SIM_WIND_DIR (0 until the wind is decided). No link to GameSim, which stage 10 deletes.
 // In Edit mode the box placeholder stays visible; press Play to see the sock.
 // Not part of the stage guides: added on request for the visual polish pass.
 [DefaultExecutionOrder(-100)]
 public class WindsockModel : MonoBehaviour
 {
-    public SimAirframe airframe;           // optional: windSpeed and windFromDeg are read from it
-    public float windSpeed = 0f;           // m/s, used when Airframe is empty
-    public float windFromDeg = 0f;         // compass degrees the wind comes from
+    public float windSpeed = 0f;           // m/s, = SIM_WIND_SPD
+    public float windFromDeg = 0f;         // compass degrees the wind comes from, = SIM_WIND_DIR
     public float fullSpeed = 7.7f;         // m/s at which the sock is straight (15 kt)
     public Transform pole;                 // WindsockPole: the sock swivels about its axis
     public Material orange, white, frame;  // double-sided cloth materials; metal for the ring
@@ -75,8 +74,8 @@ public class WindsockModel : MonoBehaviour
     {
         float dt = Time.deltaTime;
         t += dt;
-        float spd = airframe != null ? airframe.windSpeed : windSpeed;
-        float from = airframe != null ? airframe.windFromDeg : windFromDeg;
+        float spd = windSpeed;
+        float from = windFromDeg;
         float gust = 1f + 0.35f * (Mathf.PerlinNoise(t * 0.35f, 0.5f) - 0.5f);
         float f = Mathf.Clamp01(Mathf.Max(0f, spd * gust) / fullSpeed);
         Speed = Mathf.Max(0f, spd * gust); FromDeg = from; Strength = f;
