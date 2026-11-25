@@ -1,0 +1,10 @@
+# trainer.parm - SITL settings the trainer game depends on (stage 10)
+FLTMODE_CH 8
+FLTMODE1 19
+FLTMODE2 18
+FLTMODE3 5
+FLTMODE4 20
+FLTMODE5 21
+FLTMODE6 17
+RC7_OPTION 153
+SIM_RC_FAIL 1
