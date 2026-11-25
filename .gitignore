@@ -31,4 +31,6 @@ sysinfo.txt
 crashlytics-build.properties
 .DS_Store
 Thumbs.db
-.claude/settings.local.json*.blend1
+.claude/settings.local.json
+*.blend1
+
