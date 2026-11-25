@@ -32,6 +32,7 @@ public static class MavCodec
             case IdSysStatus:         crcExtra = 124; fullLen = 43; return true;
             case IdHomePosition:      crcExtra = 104; fullLen = 60; return true;
             case IdExtendedSysState:  crcExtra = 130; fullLen = 2;  return true;
+            case 36:                  crcExtra = 222; fullLen = 37; return true;   // SERVO_OUTPUT_RAW, stage 10
             default:                  crcExtra = 0;   fullLen = 0;  return false;
         }
     }
