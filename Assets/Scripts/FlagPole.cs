@@ -68,7 +68,7 @@ public class FlagPole : MonoBehaviour
         flagGo.AddComponent<MeshFilter>().sharedMesh = flagMesh;
         var r = flagGo.AddComponent<MeshRenderer>();
         r.sharedMaterial = cloth;
-        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
 
         // two-colour flag texture, hard edge across the middle
         tex = new Texture2D(4, 64, TextureFormat.RGBA32, false) { hideFlags = Temp, wrapMode = TextureWrapMode.Clamp, name = "FlagTexture" };
@@ -90,7 +90,7 @@ public class FlagPole : MonoBehaviour
         go.AddComponent<MeshFilter>().sharedMesh = mesh;
         var r = go.AddComponent<MeshRenderer>();
         r.sharedMaterials = mats;
-        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
         return go;
     }
 

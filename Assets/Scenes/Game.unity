@@ -15,14 +15,14 @@ RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
   m_Fog: 1
-  m_FogColor: {r: 0.74, g: 0.79, b: 0.85, a: 1}
+  m_FogColor: {r: 0.72, g: 0.84, b: 0.97, a: 1}
   m_FogMode: 1
   m_FogDensity: 0.01
-  m_LinearFogStart: 300
-  m_LinearFogEnd: 2500
-  m_AmbientSkyColor: {r: 0.75, g: 0.85, b: 1, a: 1}
-  m_AmbientEquatorColor: {r: 0.62, g: 0.67, b: 0.72, a: 1}
-  m_AmbientGroundColor: {r: 0.36, g: 0.34, b: 0.3, a: 1}
+  m_LinearFogStart: 400
+  m_LinearFogEnd: 3500
+  m_AmbientSkyColor: {r: 0.58, g: 0.74, b: 1, a: 1}
+  m_AmbientEquatorColor: {r: 0.6, g: 0.7, b: 0.72, a: 1}
+  m_AmbientGroundColor: {r: 0.32, g: 0.4, b: 0.2, a: 1}
   m_AmbientIntensity: 1
   m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
@@ -148,16 +148,16 @@ Light:
   serializedVersion: 12
   m_Type: 1
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_Intensity: 2
+  m_Intensity: 2.3
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize2D: {x: 10, y: 10}
   m_Shadows:
-    m_Type: 0
+    m_Type: 2
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 1
+    m_Strength: 0.9
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2
@@ -191,7 +191,7 @@ Light:
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
   m_BounceIntensity: 1
-  m_ColorTemperature: 5000
+  m_ColorTemperature: 5700
   m_UseColorTemperature: 1
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
@@ -1359,8 +1359,7 @@ MonoBehaviour:
   - {fileID: 3000000580}
   - {fileID: 3000000590}
   - {fileID: 3000000600}
-  hideWhileCrashed:
-  - {fileID: 3000000620}
+  hideWhileCrashed: []
   impactClip: {fileID: 0}
   impactVolume: 0.9
   groundY: 0
@@ -4185,7 +4184,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &3000000621
 Transform:
   m_ObjectHideFlags: 0

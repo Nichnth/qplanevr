@@ -89,7 +89,7 @@ Editor keyboard (Game view focused): W/S throttle, A/D yaw, arrow keys right sti
 6. After each step, quote its **Expect** and **If it fails** and ask for the result. You cannot see the headset, the controllers in the user's hands, or Play mode.
 7. Minimal working code: no extra managers, singletons, frameworks or abstraction layers.
 8. Never write names or personal data into code, logs or test data. Players are anonymous codes P001 to P999 (P900 and up are test codes).
-9. Do not generate the aircraft's 3D model or its sound with AI tools.
+9. The aircraft's 3D model may be made with AI assistance (owner decision, 2026-11-24): for example an AI assistant writing Blender scripts, or an AI 3D-generation tool whose terms allow research use, publication and redistribution in a game build. It must still meet the step 4.4.2 requirements (real size and measured dimensions of `<REAL_AIRFRAME>`, under 30,000 triangles, each prop and surface a separate object with its origin on the hinge or shaft), the user must review it in Blender and Unity, and the stage 4 Record must say that it is AI-assisted, which tool was used and how. Do not generate the aircraft's sound with AI tools.
 
 ## SITL, radio and the study (stages 9 to 13)
 

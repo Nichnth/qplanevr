@@ -151,7 +151,7 @@ If it fails: flies tail-first or banks the wrong way: rotate `Visual`, never cha
 
 ### 4.4.2 Real aircraft model (YOU, optional now)
 
-Get a model of the real aircraft from its maker or owner with written permission, model it yourself in Blender at real size (under 30,000 triangles, each prop and surface a separate object with its origin on the hinge or shaft), or download one whose licence allows research use, publication and redistribution in a game build (keep the licence text next to it). Never use an AI-generated or game-ripped model. Import as FBX into `Assets/Models/`, match the wingspan to the placeholder via the import Scale Factor, put it inside `Visual`, and move the hinge and hub empties onto the real hinge lines and shafts with the meshes as their children.
+Get a model of the real aircraft from its maker or owner with written permission, model it in Blender at real size (under 30,000 triangles, each prop and surface a separate object with its origin on the hinge or shaft), or download one whose licence allows research use, publication and redistribution in a game build (keep the licence text next to it). The Blender model may be made with AI assistance, for example an AI assistant writing Blender scripts, or started from an AI 3D-generation tool whose terms allow research use, publication and redistribution in a game build (keep those terms next to the model). The same size, triangle and pivot requirements apply; check it against the measured dimensions before import, and write in the Record that it is AI-assisted, which tool and how. Never use a game-ripped model or one with no stated licence. Import it into `Assets/Models/` as FBX, or as glTF binary (`.glb`) with the glTFast package (`com.unity.cloud.gltfast`, Package Manager > Add package by name; glTFast mirrors X, so the glTF left side becomes Unity +x, check that the right wing ends up on +x). Match the wingspan to the placeholder (FBX: the import Scale Factor; `.glb`: export at real size in metres from Blender), put it inside `Visual`, and move the hinge and hub empties onto the real hinge lines and shafts with the meshes as their children.
 
 ## Step 4.5: Props and control surfaces (AI, then CHECK)
 
@@ -229,4 +229,4 @@ Commit: `git add -A`, `git commit -m "Stage 4: airfield and ground view"`, `git 
 
 ## Record
 
-Field layout and its source; station position; standing or seated; model (placeholder or real, source, licence); prop directions and surface signs; sound (synthetic or recorded); visibility mode and test scores; render settings; fps logs.
+Field layout and its source; station position; standing or seated; model (placeholder or real, source, licence, AI-assisted or not: which tool and how); prop directions and surface signs; sound (synthetic or recorded); visibility mode and test scores; render settings; fps logs.

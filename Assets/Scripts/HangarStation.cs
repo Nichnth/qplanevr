@@ -62,7 +62,7 @@ public class HangarStation : MonoBehaviour
         go.AddComponent<MeshFilter>().sharedMesh = mesh;
         var r = go.AddComponent<MeshRenderer>();
         r.sharedMaterials = mats;
-        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
         made.Add(go); made.Add(mesh);
         return go;
     }

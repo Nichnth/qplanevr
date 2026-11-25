@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: SkyHills
-  m_Shader: {fileID: 103, guid: 0000000000000000f000000000000000, type: 0}
+  m_Shader: {fileID: 4800000, guid: 16853f9fb44f83470389f4883198f5b3, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -29,8 +29,23 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _BeamReach: 0.4
+    - _BeamSharpness: 3.5
+    - _CloudAmount: 0.8
+    - _GlareStrength: 0.25
+    - _HaloStrength: 0.35
     - _Exposure: 1
+    - _HillSaturation: 1.4
+    - _RayLength: 0.8
+    - _RayStrength: 0.4
     - _Rotation: 0
+    - _SkyCurve: 0.45
+    - _SunDisc: 3
+    - _SunSize: 0.99985
     m_Colors:
-    - _Tint: {r: 0.5, g: 0.5, b: 0.5, a: 0.5}
+    - _HillTint: {r: 1, g: 1, b: 0.92, a: 1}
+    - _HorizonColor: {r: 0.7, g: 0.84, b: 0.98, a: 1}
+    - _SunColor: {r: 2.3, g: 2.25, b: 2.15, a: 1}
+    - _SunDir: {r: -0.352, g: 0.707, b: -0.613, a: 0}
+    - _ZenithColor: {r: 0.22, g: 0.48, b: 0.93, a: 1}
   m_BuildTextureStacks: []

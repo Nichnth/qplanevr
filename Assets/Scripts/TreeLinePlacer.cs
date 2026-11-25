@@ -31,7 +31,7 @@ public class TreeLinePlacer : MonoBehaviour
             tree.transform.localRotation = Quaternion.Euler(0f, (float)rnd.NextDouble() * 360f, 0f);
             tree.transform.localScale = Vector3.one * Mathf.Lerp(scaleRange.x, scaleRange.y, (float)rnd.NextDouble());
             foreach (Renderer r in tree.GetComponentsInChildren<Renderer>(true))
-                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             FixLods(tree);
             AddCanopy(tree);
             placed++;
