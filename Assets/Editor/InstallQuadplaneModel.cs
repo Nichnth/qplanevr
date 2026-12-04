@@ -177,6 +177,43 @@ public static class InstallQuadplaneModel
         Undo.SetTransformParent(surf, hinge, "adopt");
     }
 
+    // For a scene where the model is already installed: copies the tail logos (Logo_GA on FinL, Logo_IF on FinR)
+    // from the re-imported Quadplane.glb onto the installed fins, replacing older copies. One Undo step.
+    [MenuItem("Tools/Aircraft/Update tail logos")]
+    public static void UpdateLogos()
+    {
+        CrashEffects crash = Object.FindFirstObjectByType<CrashEffects>(FindObjectsInactive.Include);
+        Transform visual = crash != null && crash.visual != null ? crash.visual : GameObject.Find("Aircraft/Visual")?.transform;
+        Transform model = visual != null ? visual.Find(ModelName) : null;
+        if (model == null) { Debug.LogError("Update tail logos: install the model first (Tools > Aircraft > Install Quadplane model)."); return; }
+        var asset = AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath);
+        if (asset == null) { Debug.LogError("Update tail logos: " + ModelPath + " not imported."); return; }
+
+        Undo.IncrementCurrentGroup();
+        Undo.SetCurrentGroupName("Update tail logos");
+        int group = Undo.GetCurrentGroup();
+        int done = 0;
+        foreach (string logoName in new[] { "Logo_GA", "Logo_IF" })
+        {
+            Transform src = FindDeep(asset.transform, logoName);
+            if (src == null || src.parent == null) { Debug.LogWarning("Update tail logos: " + logoName + " not in " + ModelPath); continue; }
+            Transform fin = FindDeep(model, src.parent.name);
+            if (fin == null) { Debug.LogWarning("Update tail logos: " + src.parent.name + " not in the scene model."); continue; }
+            Transform old = fin.Find(logoName);
+            if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
+            var copy = Object.Instantiate(src.gameObject, fin, false);
+            copy.name = logoName;
+            copy.transform.localPosition = src.localPosition;
+            copy.transform.localRotation = src.localRotation;
+            copy.transform.localScale = src.localScale;
+            Undo.RegisterCreatedObjectUndo(copy, "logo");
+            done++;
+        }
+        Undo.CollapseUndoOperations(group);
+        EditorSceneManager.MarkSceneDirty(model.gameObject.scene);
+        Debug.Log("Update tail logos: " + done + " logos placed. Save the scene to keep them.");
+    }
+
     static Transform FindDeep(Transform root, string name)
     {
         foreach (Transform t in root.GetComponentsInChildren<Transform>(true)) if (t.name == name) return t;
