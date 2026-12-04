@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+// Changed for the five training levels (report chapter 3.4): mode grace, landing mode check, help switch.
 public enum RunState { Idle, Resetting, Running, Passed, Failed, Aborted }
 public enum HowToReason { Start, Step, Stuck, Warning, Result }
 
@@ -14,6 +15,7 @@ public class ScenarioRunner : MonoBehaviour
     public float pauseVoidSeconds = 2f;     // Phase 5 requirement: a longer pause voids the run
     public float linkGraceSeconds = 3f;     // link may be down this long (e.g. after a short pause)
     public float warnRepeatSeconds = 8f;
+    public float modeGraceSeconds = 3f;     // a mode outside the lesson's list is allowed this long (switching passes other slots)
 
     public RunState State { get; private set; } = RunState.Idle;
     public ScenarioDefinition Active { get; private set; }
@@ -124,7 +126,8 @@ public class ScenarioRunner : MonoBehaviour
         if (!fw) wasFixedWing = false;
         int bits = 0;
         bool air = f.armed && !f.onGround;
-        if (air && Mathf.Abs(f.rollDeg) > (fw ? L.maxBankFixedWing : L.maxBankHover)) bits |= 1;
+        bool autoMode = f.mode == 20 || f.mode == 21;          // QLAND, QRTL: the autopilot flies, no bank limit
+        if (air && !autoMode && Mathf.Abs(f.rollDeg) > (fw ? L.maxBankFixedWing : L.maxBankHover)) bits |= 1;
         if (air && fw && f.up < L.minAltFixedWing) bits |= 2;
         if (f.distance > L.maxDistance || f.up > L.maxAltitude) bits |= 4;
         if (air && wasFixedWing && f.airspeed < view.fwAirspeed) bits |= 8;
@@ -163,7 +166,7 @@ public class ScenarioRunner : MonoBehaviour
         else if (holdStart >= 0 && now - lastTrue > holdGrace) holdStart = -1;
 
         if (holdStart >= 0 && now - holdStart >= o.holdSeconds) { CompleteObjective(false); return; }
-        if (!helpGiven && o.helpAfterSeconds > 0 && now - objStart > o.helpAfterSeconds)
+        if (!helpGiven && Active.helpEnabled && o.helpAfterSeconds > 0 && now - objStart > o.helpAfterSeconds)
         {
             helpGiven = true;
             Say(HowToReason.Stuck, "Help: " + o.title, o.howTo + (o.hint.Length > 0 ? "\n\nTip: " + o.hint : ""));
@@ -204,6 +207,7 @@ public class ScenarioRunner : MonoBehaviour
                 touchedDown = false;
                 float dx = f.along - c.x, dy = f.right - c.y;
                 float d = Mathf.Sqrt(dx * dx + dy * dy);
+                if (!modeOk) { fail = "Landed in " + FlightView.ModeName(f.mode) + ". This landing must be flown in " + ModeList(o.modes) + "."; return false; }
                 if (d > o.value) { fail = string.Format("Landed {0:F1} m from the pad centre (limit {1:F1} m).", d, o.value); return false; }
                 if (touchdownDescent > o.tolerance) { fail = string.Format("Touchdown too hard: {0:F1} m/s (limit {1:F1} m/s).", touchdownDescent, o.tolerance); return false; }
                 return true;
@@ -231,7 +235,7 @@ public class ScenarioRunner : MonoBehaviour
         if (Array.IndexOf(L.allowedModes, (int)f.mode) < 0)
         {
             if (modeBadSince < 0) modeBadSince = now;
-            if (now - modeBadSince > 1.5) return Fail("Mode " + FlightView.ModeName(f.mode) + " is not used in this lesson.", "mode");
+            if (now - modeBadSince > modeGraceSeconds) return Fail("Mode " + FlightView.ModeName(f.mode) + " is not used in this lesson.", "mode");
         }
         else modeBadSince = -1;
 
@@ -242,7 +246,8 @@ public class ScenarioRunner : MonoBehaviour
                  "Distance from the pad {0:F0} m, limit {1:F0} m. Fly back towards the pad. Lost? SD down, SB middle (QRTL).")) return true;
 
         float bank = Mathf.Abs(f.rollDeg), bankLimit = fw ? L.maxBankFixedWing : L.maxBankHover;
-        if (bank > bankLimit)
+        if (f.mode == 20 || f.mode == 21) bankBadSince = -1;   // QLAND, QRTL: the autopilot flies, no bank limit
+        else if (bank > bankLimit)
         {
             if (bankBadSince < 0) bankBadSince = now;
             if (now - bankBadSince > 1.0) return Fail(string.Format("Bank angle {0:F0} degrees, limit {1:F0}.", bank, bankLimit), "bank");
@@ -284,6 +289,13 @@ public class ScenarioRunner : MonoBehaviour
         Say(HowToReason.Warning, "Warning", text);
     }
 
+    static string ModeList(int[] modes)
+    {
+        var names = new string[modes.Length];
+        for (int i = 0; i < modes.Length; i++) names[i] = FlightView.ModeName((uint)modes[i]);
+        return string.Join(" or ", names);
+    }
+
     bool Fail(string reason, string code) { Finish(RunState.Failed, reason, code); return true; }
 
     void StartObjective(int i)
@@ -320,10 +332,10 @@ public class ScenarioRunner : MonoBehaviour
         if (Finished != null) Finished(result, reason);
         string body;
         if (result == RunState.Passed)
-            body = string.Format("Passed in {0}:{1:00}. If the motors are still armed, flip SA to DISARM. Then choose the next lesson in the menu.",
+            body = string.Format("Passed in {0}:{1:00}. If the motors are still armed, flip SA to DISARM. Your score and the debrief are on the menu board.",
                                  (int)(lastRunSeconds / 60), (int)(lastRunSeconds % 60));
         else if (result == RunState.Failed)
-            body = "Not passed. " + reason + "\n\nIf the aircraft is still flying: SD down, SB middle (QRTL) and let it land itself, or land it yourself. Then press Restart in the menu.";
+            body = "Not passed. " + reason + "\n\nIf the aircraft is still flying: SD down, SB middle (QRTL) and let it land itself, or land it yourself. Then press Restart level on the menu board.";
         else
             body = "Stopped. " + reason;
         Say(HowToReason.Result, Active != null ? Active.title : "Result", body);

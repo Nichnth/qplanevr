@@ -10,6 +10,10 @@ public class AircraftFollower : MonoBehaviour
     public float renderDelay = 0.03f;      // seconds behind the newest data
     public TestPose testPose = TestPose.None;
     public int LateFrames { get; private set; }
+    // Training levels: each level is its own scene, so the origin must not depend on where the aircraft
+    // happens to be when the scene loads. On: the origin is this fixed point, the pad (= SITL home, CMAC).
+    public bool useFixedOrigin = true;
+    public double originLat = -35.363261, originLon = 149.165230;
 
     struct TimedRot { public double t; public Quaternion q; }
     struct TimedPos { public double t; public Vector3 p; }
@@ -35,7 +39,9 @@ public class AircraftFollower : MonoBehaviour
     {
         if (!haveOrigin)
         {
-            lat0E7 = s.latE7; lon0E7 = s.lonE7; haveOrigin = true;
+            lat0E7 = useFixedOrigin ? (int)Math.Round(originLat * 1e7) : s.latE7;
+            lon0E7 = useFixedOrigin ? (int)Math.Round(originLon * 1e7) : s.lonE7;
+            haveOrigin = true;
             const double a = 6378137.0, e2 = 0.00669437999014;      // WGS84
             double lat = lat0E7 * 1e-7 * Math.PI / 180.0;
             double sin = Math.Sin(lat), w = 1.0 - e2 * sin * sin;

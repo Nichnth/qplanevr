@@ -4,64 +4,108 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+// Changed for the five training levels (report chapter 3.4). In free flight (level 0) the list holds the five
+// levels; a locked level shows why. In a level scene the list holds Restart level, Next level and Free flight.
 public class MainMenu : MonoBehaviour
 {
     public ScenarioRunner runner;
     public MavLinkBridge bridge;
     public FlightView view;
     public SitlReset reset;
+    public LevelSession session;
     public VirtualRadio rcInput;                // optional, shows the radio status
-    public GameObject menuPanel;           // scenario list; hidden during a run
+    public GameObject menuPanel;           // button list; hidden during a run
     public Transform listParent;           // has a Vertical Layout Group
     public Button buttonPrefab;            // a Button with a TMP_Text child, placed inside listParent
     public Button restartButton, abortButton;
     public TMP_Text statusText;            // keep outside menuPanel so it stays visible
     public bool requireLink = true;
 
-    readonly List<Button> buttons = new List<Button>();
+    readonly List<Button> levelButtons = new List<Button>();
+    Button restartLevel, nextLevel, freeFlight;
     readonly StringBuilder sb = new StringBuilder();
-    int lastIndex = -1;
     float nextText;
+
+    int Level { get { return session != null ? session.level : 0; } }
 
     void Start()
     {
-        for (int i = 0; i < runner.scenarios.Length; i++)
+        if (Level == 0)
         {
-            int index = i;
-            Button b = Instantiate(buttonPrefab, listParent);
-            b.gameObject.SetActive(true);
-            b.GetComponentInChildren<TMP_Text>().text = runner.scenarios[i].title;
-            b.onClick.AddListener(() => { lastIndex = index; runner.Begin(index); });
-            buttons.Add(b);
+            for (int i = 1; i <= LevelSession.LevelCount; i++)
+            {
+                int lvl = i;
+                levelButtons.Add(Make("Level " + lvl, () => { if (session != null) session.Load(lvl); }));
+            }
+        }
+        else
+        {
+            restartLevel = Make("Restart level", () => { if (session != null) session.Restart(); });
+            nextLevel = Make("Next level", () => { if (session != null) session.Load(Level + 1); });
+            freeFlight = Make("Back to free flight", () => { if (session != null) session.Load(0); });
         }
         buttonPrefab.gameObject.SetActive(false);
-        restartButton.onClick.AddListener(() => { if (lastIndex >= 0) runner.Begin(lastIndex); });
+        if (restartButton != null) restartButton.gameObject.SetActive(false);
         abortButton.onClick.AddListener(runner.Abort);
+        Refresh();
+    }
+
+    Button Make(string label, UnityEngine.Events.UnityAction onClick)
+    {
+        Button b = Instantiate(buttonPrefab, listParent);
+        b.gameObject.SetActive(true);
+        b.GetComponentInChildren<TMP_Text>().text = label;
+        b.onClick.AddListener(onClick);
+        return b;
+    }
+
+    string Title(int lvl)
+    {
+        foreach (ScenarioDefinition s in runner.scenarios) if (s != null && s.level == lvl) return s.title;
+        return "Level " + lvl;
+    }
+
+    void Refresh()
+    {
+        bool ready = !requireLink || view.Current.linkUp;
+        for (int i = 0; i < levelButtons.Count; i++)
+        {
+            int lvl = i + 1;
+            bool open = session == null || session.Unlocked(lvl);
+            levelButtons[i].interactable = open;
+            levelButtons[i].GetComponentInChildren<TMP_Text>().text = Title(lvl) +
+                (LevelSession.Passed(lvl) ? "  (passed)" : open ? "" : "  (pass level " + (lvl - 1) + " first)");
+        }
+        if (restartLevel != null) restartLevel.interactable = ready;
+        if (nextLevel != null)
+        {
+            bool show = Level < LevelSession.LevelCount && session != null && session.Unlocked(Level + 1);
+            nextLevel.gameObject.SetActive(show);
+            if (show) nextLevel.GetComponentInChildren<TMP_Text>().text = "Next: " + Title(Level + 1);
+        }
     }
 
     void Update()
     {
         bool busy = runner.State == RunState.Running || runner.State == RunState.Resetting;
         FlightSample f = view.Current;
-        bool ready = !requireLink || f.linkUp;
         menuPanel.SetActive(!busy);
         abortButton.gameObject.SetActive(busy);
-        restartButton.gameObject.SetActive(!busy && lastIndex >= 0);
-        restartButton.interactable = ready;
-        foreach (Button b in buttons) b.interactable = ready;
 
         if (Time.unscaledTime < nextText) return;
         nextText = Time.unscaledTime + 0.25f;
+        Refresh();
         MavStats st = bridge.GetStats();
         sb.Length = 0;
+        if (Level == 0) sb.Append("FREE FLIGHT. Fly as you like, or choose a level.\n");
+        else sb.Append(Title(Level)).Append('\n');
         if (f.linkUp) sb.Append("SIMULATOR: connected");
         else if (st.ok == 0) sb.Append("SIMULATOR: no data yet. Is SITL running?");
         else sb.Append("SIMULATOR: lost ").Append((MavLinkBridge.Now - st.lastFrameTime).ToString("F0")).Append(" s ago");
         sb.Append('\n');
         if (f.linkUp)
         {
-            sb.Append(f.armed ? "ARMED  " : "DISARMED  ").Append(FlightView.ModeName(f.mode))
-              .Append("  status ").Append(f.systemStatus).Append("  ext ").Append(f.hasExtState ? "yes" : "no").Append('\n');
+            sb.Append(f.armed ? "ARMED  " : "DISARMED  ").Append(FlightView.ModeName(f.mode)).Append('\n');
             if (!f.posValid) sb.Append("No position yet\n");
             else if (f.distance > 1000f) sb.Append("Aircraft ").Append((f.distance / 1000f).ToString("F1"))
                                            .Append(" km from the pad: check Pad Lat/Lon in FlightView and -L in the start command\n");
@@ -70,6 +114,7 @@ public class MainMenu : MonoBehaviour
         if (rcInput != null) sb.Append(rcInput.Status).Append('\n');
         if (runner.State == RunState.Resetting) sb.Append("Reset: ").Append(reset.Status).Append('\n');
         if (runner.State == RunState.Running) sb.Append(runner.Live).Append('\n');
+        if (Level > 0 && runner.State == RunState.Idle && !f.linkUp) sb.Append("The level starts when the simulator is connected.\n");
         if (!busy && runner.Reason.Length > 0) sb.Append("Last result: ").Append(runner.State).Append(". ").Append(runner.Reason);
         statusText.text = sb.ToString();
     }

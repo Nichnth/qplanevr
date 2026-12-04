@@ -13,11 +13,15 @@ MonoBehaviour:
   m_Name: S2
   m_EditorClassIdentifier: Assembly-CSharp::ScenarioDefinition
   id: S2
-  title: 2. Hover and hover manoeuvres
-  briefing: 'Lesson 2: hover. You fly in QHOVER. It keeps the aircraft level and
-    holds the height with the throttle in the middle, but it does not hold the position:
-    the aircraft drifts and you correct the drift with the right stick. You will
-    hold a hover, slide sideways, turn, and land on the pad.'
+  level: 2
+  title: 'Level 2: Hover and hover manoeuvres'
+  briefing: 'Level 2. Goal: hold the aircraft in place by hand. QHOVER keeps the
+    aircraft level and holds the height while the throttle is in the middle, but
+    it does not hold the position: the aircraft drifts and you correct it with the
+    right stick. You hover in a box, slide to the right and back, turn 90 degrees
+    left and back, and land on the pad yourself. The boxes are smaller than in Level
+    1. Time limit 7 minutes.'
+  helpEnabled: 1
   objectives:
   - title: Arm the motors
     kind: 0
@@ -30,15 +34,18 @@ MonoBehaviour:
     scored: 1
     logKind: takeoff
     showVisual: 0
-    helpAfterSeconds: 30
+    helpAfterSeconds: 45
     timeoutSeconds: 0
-    howTo: 'Select QHOVER: SD up, SB middle. The mode name shows on the banner below
-      the panel. Pull the throttle stick fully down. Flip SA to ARM. The lift motors
-      start to spin slowly.'
+    howTo: 'Select QHOVER: SD up, SB middle. Pull the throttle (left stick) fully
+      down. Then flip SA to ARM (hold A for half a second). The lift motors start
+      to spin slowly.
+
+
+      Controller: hold A = SA (arm/disarm). Y / X = SB up
+      / down. Tap the left grip = SD up/down; hold the left grip = QRTL.'
     hint: 'Nothing happens? Read the message line on the banner. Usual causes: the
       throttle is not fully down, the mode is wrong, or the simulator is still starting
-      (wait 30 seconds). If SA was already at ARM, flip it to DISARM and back to
-      ARM.'
+      (wait 30 seconds). If SA was already at ARM, flip it to DISARM and back.'
   - title: Hover in the box
     kind: 2
     modes: 12000000
@@ -51,13 +58,13 @@ MonoBehaviour:
     logKind: hover
     showVisual: 1
     helpAfterSeconds: 45
-    timeoutSeconds: 180
-    howTo: 'Raise the throttle above the middle. When the aircraft reaches the yellow
-      box at 6 m, bring the throttle back to the middle. QHOVER does not hold position:
-      watch for drift and correct it early with small right-stick inputs. Stay in
-      the box for 10 seconds.'
-    hint: Correct drift before it builds up. Short, small stick inputs, then centre.
-  - title: Slide right
+    timeoutSeconds: 0
+    howTo: Climb into the yellow box 6 m above the pad and click the left stick (throttle
+      to the middle). Hold the aircraft inside the box for 10 seconds; correct any
+      drift with small right-stick inputs.
+    hint: Look at the aircraft, not the box edges. Push the right stick gently towards
+      where the aircraft should go, then centre it.
+  - title: Slide to the right
     kind: 2
     modes: 12000000
     center: {x: 0, y: 10, z: 6}
@@ -69,11 +76,10 @@ MonoBehaviour:
     logKind: hover
     showVisual: 1
     helpAfterSeconds: 45
-    timeoutSeconds: 180
-    howTo: 'Slide the aircraft 10 m to the right: hold a little right stick until
-      it moves, then centre the stick and stop it inside the yellow box with a little
-      left stick. Hold for 5 seconds.'
-    hint: The nose points away from you, so the aircraft's right is your right.
+    timeoutSeconds: 0
+    howTo: Move the aircraft sideways into the box 10 m to the right (right stick
+      to the right), without turning the nose. Hold it there for 5 seconds.
+    hint: 'Stop the slide early: the aircraft keeps moving after you centre the stick.'
   - title: Slide back
     kind: 2
     modes: 12000000
@@ -86,11 +92,11 @@ MonoBehaviour:
     logKind: hover
     showVisual: 1
     helpAfterSeconds: 45
-    timeoutSeconds: 180
-    howTo: Slide back to the left into the yellow box above the pad and hold for
+    timeoutSeconds: 0
+    howTo: Move the aircraft back into the box above the pad and hold it there for
       5 seconds.
-    hint: 'Start stopping early: the aircraft keeps moving after you centre the stick.'
-  - title: Turn left 90 degrees
+    hint: 
+  - title: Turn 90 degrees left
     kind: 4
     modes: 12000000
     center: {x: 0, y: 0, z: 0}
@@ -101,13 +107,12 @@ MonoBehaviour:
     scored: 1
     logKind: hover
     showVisual: 1
-    helpAfterSeconds: 40
-    timeoutSeconds: 150
-    howTo: Turn the nose to the left with the left stick (yaw) until it points at
-      the yellow pole on your left. Hold it there for 3 seconds. Keep the height
-      with the throttle in the middle.
-    hint: With the nose pointing left, the aircraft's right is now towards you. Small
-      inputs.
+    helpAfterSeconds: 45
+    timeoutSeconds: 0
+    howTo: Turn the nose 90 degrees to the left, towards the yellow pole on the left
+      (left stick to the left). Hold the heading for 3 seconds.
+    hint: 'Turning can start a drift: keep correcting the position with the right
+      stick.'
   - title: Turn back
     kind: 4
     modes: 12000000
@@ -119,13 +124,12 @@ MonoBehaviour:
     scored: 1
     logKind: hover
     showVisual: 1
-    helpAfterSeconds: 40
-    timeoutSeconds: 150
-    howTo: Turn the nose back to the right until it points away from you, at the
-      yellow pole beyond the pad. Hold for 3 seconds.
-    hint: Yaw right with the left stick. Stop the turn a little early; it keeps turning
-      briefly.
-  - title: Over the pad, low
+    helpAfterSeconds: 45
+    timeoutSeconds: 0
+    howTo: Turn the nose back along the runway, towards the pole straight ahead.
+      Hold for 3 seconds.
+    hint: 
+  - title: Low hover above the pad
     kind: 2
     modes: 12000000
     center: {x: 0, y: 0, z: 3}
@@ -137,13 +141,13 @@ MonoBehaviour:
     logKind: hover
     showVisual: 1
     helpAfterSeconds: 45
-    timeoutSeconds: 180
-    howTo: 'Bring the aircraft over the pad at about 3 m: lower the throttle a little
-      to descend, then centre it. Hold for 3 seconds inside the yellow box.'
-    hint: Near the ground, make only small corrections.
+    timeoutSeconds: 0
+    howTo: Descend into the low box 3 m above the pad (throttle a little below the
+      middle, then back to the middle). Hold for 3 seconds.
+    hint: Descend slowly; the box is only 1.5 m above the ground at its bottom.
   - title: Land on the pad
     kind: 6
-    modes: 
+    modes: 12000000
     center: {x: 0, y: 0, z: 0}
     halfSize: {x: 5, y: 5, z: 2}
     holdSeconds: 0
@@ -152,14 +156,14 @@ MonoBehaviour:
     scored: 1
     logKind: landing
     showVisual: 1
-    helpAfterSeconds: 60
-    timeoutSeconds: 180
-    howTo: Lower the throttle a little below the middle. The aircraft descends slowly.
-      Keep it over the pad with small right-stick corrections. When it touches down,
-      pull the throttle fully down.
-    hint: Coming down too fast? Move the throttle back towards the middle. The ring
-      on the pad shows the landing area.
-  - title: Disarm
+    helpAfterSeconds: 45
+    timeoutSeconds: 0
+    howTo: 'Lower the throttle slightly below the middle and descend slowly onto
+      the pad, inside the yellow ring. Slow down in the last metres: touch down slower
+      than 1.5 m/s.'
+    hint: Drifting? Correct with small right-stick inputs before the last metre.
+      Too fast? Raise the throttle towards the middle.
+  - title: Disarm the motors
     kind: 7
     modes: 
     center: {x: 0, y: 0, z: 0}
@@ -168,20 +172,46 @@ MonoBehaviour:
     value: 0
     tolerance: 15
     scored: 1
-    logKind: landing
+    logKind: none
     showVisual: 0
-    helpAfterSeconds: 20
-    timeoutSeconds: 120
-    howTo: Flip SA to DISARM. The motors stop. Well done.
-    hint: If the motors have already stopped by themselves, still flip SA to DISARM,
-      so that the next arming works.
+    helpAfterSeconds: 45
+    timeoutSeconds: 0
+    howTo: The aircraft is on the ground. Flip SA to DISARM (hold A for half a second).
+      The motors stop.
+    hint: Already disarmed by the autopilot after landing? Then this step completes
+      by itself.
   limits:
-    maxAltitude: 15
-    maxDistance: 30
-    maxBankHover: 30
-    maxBankFixedWing: 55
+    maxAltitude: 20
+    maxDistance: 40
+    maxBankHover: 35
+    maxBankFixedWing: 50
     minAltFixedWing: 15
     maxTouchdownSpeed: 3
     timeLimit: 420
-    allowedModes: 1100000012000000130000001400000015000000
+    allowedModes: 1200000013000000
     warnFraction: 0.8
+  rubric:
+  - metric: 3
+    good: 0.5
+    bad: 3
+    weight: 0.25
+  - metric: 4
+    good: 1
+    bad: 5
+    weight: 0.2
+  - metric: 5
+    good: 1.5
+    bad: 8
+    weight: 0.1
+  - metric: 6
+    good: 5
+    bad: 30
+    weight: 0.15
+  - metric: 12
+    good: 0.5
+    bad: 3
+    weight: 0.1
+  - metric: 13
+    good: 0
+    bad: 3
+    weight: 0.2

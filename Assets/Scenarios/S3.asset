@@ -13,14 +13,18 @@ MonoBehaviour:
   m_Name: S3
   m_EditorClassIdentifier: Assembly-CSharp::ScenarioDefinition
   id: S3
-  title: 3. Transition to fixed-wing flight
-  briefing: 'Lesson 3: transition to fixed-wing flight. You take off in QLOITER and
-    climb to 30 m. Then you select FBWA: the pusher motor speeds the aircraft up
-    and the lift motors hold it up until the wing flies. In FBWA the right stick
-    sets the bank and pitch angle, and the throttle sets the pusher power. You fly
-    out through Gate A, turn right, come back through Gate B, and QRTL brings the
-    aircraft home. If you lose sight or orientation at any time: SD down, SB middle
-    (QRTL).'
+  level: 3
+  title: 'Level 3: Transition to fixed-wing flight'
+  briefing: 'Level 3. Goal: the forward transition from hover to wing-borne flight.
+    Take off in QLOITER to 30 m, point the nose along the runway, and select FBWA:
+    the pusher motor speeds the aircraft up while the lift motors help until the
+    wing flies. In FBWA the right stick sets the bank and pitch angle. Fly through
+    Gate A, turn right through Gate B, then select QRTL and let the autopilot land.
+    From now on: stay above 15 m and under 50 degrees of bank in FBWA. Time limit
+    10 minutes. If you lose sight or orientation at any time: SD down, SB middle
+    (QRTL), or hold the left grip. The aircraft flies home and lands by itself (the
+    run then does not pass).'
+  helpEnabled: 1
   objectives:
   - title: Arm the motors
     kind: 0
@@ -33,18 +37,21 @@ MonoBehaviour:
     scored: 1
     logKind: takeoff
     showVisual: 0
-    helpAfterSeconds: 30
+    helpAfterSeconds: 45
     timeoutSeconds: 0
-    howTo: 'Select QLOITER: SD up, SB up. The mode name shows on the banner below
-      the panel. Pull the throttle stick fully down. Flip SA to ARM. The lift motors
-      start to spin slowly.'
+    howTo: 'Select QLOITER: SD up, SB up. Pull the throttle (left stick) fully down.
+      Then flip SA to ARM (hold A for half a second). The lift motors start to spin
+      slowly.
+
+
+      Controller: hold A = SA (arm/disarm). Y / X = SB up / down.
+      Tap the left grip = SD up/down; hold the left grip = QRTL.'
     hint: 'Nothing happens? Read the message line on the banner. Usual causes: the
       throttle is not fully down, the mode is wrong, or the simulator is still starting
-      (wait 30 seconds). If SA was already at ARM, flip it to DISARM and back to
-      ARM.'
+      (wait 30 seconds). If SA was already at ARM, flip it to DISARM and back.'
   - title: Climb to 30 m
     kind: 2
-    modes: 1300000012000000
+    modes: 13000000
     center: {x: 0, y: 0, z: 30}
     halfSize: {x: 10, y: 10, z: 5}
     holdSeconds: 3
@@ -54,14 +61,15 @@ MonoBehaviour:
     logKind: takeoff
     showVisual: 1
     helpAfterSeconds: 45
-    timeoutSeconds: 180
+    timeoutSeconds: 0
     howTo: Push the throttle above the middle and climb straight up into the yellow
-      box at 30 m. Centre the throttle to stop climbing. Hold for 3 seconds.
-    hint: Climbing is slow? Push the throttle further up. The aircraft holds its
-      position while the right stick is centred.
+      box at 30 m. Click the left stick (throttle to the middle) to stop climbing.
+      Stay in the box for 3 seconds.
+    hint: Climbing slowly? Push the throttle further up. In QLOITER the aircraft
+      holds its position while the right stick is centred.
   - title: Face along the runway
     kind: 4
-    modes: 
+    modes: 13000000
     center: {x: 0, y: 0, z: 0}
     halfSize: {x: 5, y: 5, z: 2}
     holdSeconds: 2
@@ -70,11 +78,11 @@ MonoBehaviour:
     scored: 1
     logKind: hover
     showVisual: 1
-    helpAfterSeconds: 30
-    timeoutSeconds: 120
-    howTo: Check that the nose points away from you, along the runway, at the yellow
+    helpAfterSeconds: 45
+    timeoutSeconds: 0
+    howTo: Check that the nose points away from you along the runway, at the yellow
       pole. If not, turn with the left stick. Hold for 2 seconds.
-    hint: Yaw with the left stick. The aircraft holds its position while you turn.
+    hint: The aircraft holds its position while you turn.
   - title: Select FBWA
     kind: 1
     modes: 05000000
@@ -86,13 +94,13 @@ MonoBehaviour:
     scored: 1
     logKind: transition
     showVisual: 0
-    helpAfterSeconds: 20
-    timeoutSeconds: 90
-    howTo: 'Select FBWA: SD up, SB down. Straight away push the throttle to about
-      three quarters. The pusher starts and the aircraft speeds up. Keep the wings
-      level with the right stick. Do not pull back on the stick; let the speed build.'
-    hint: If the aircraft sinks, add throttle. If you selected FBWA by mistake, go
-      back to QLOITER with SB up.
+    helpAfterSeconds: 45
+    timeoutSeconds: 0
+    howTo: 'Select FBWA: SD up, SB down (press X until the banner shows FBWA). Then
+      push the throttle to about three quarters. The pusher motor speeds the aircraft
+      up; the lift motors keep it up until the wing flies.'
+    hint: Hold the wings level with the right stick and keep the nose slightly up.
+      Do not pull hard while the speed is still low.
   - title: Fly through Gate A
     kind: 3
     modes: 05000000
@@ -104,12 +112,13 @@ MonoBehaviour:
     scored: 1
     logKind: cruise
     showVisual: 1
-    helpAfterSeconds: 40
-    timeoutSeconds: 120
-    howTo: Keep the wings level and fly straight through the yellow Gate A, 200 m
-      ahead, at about 40 m. Use a little back stick to climb gently.
-    hint: Missed it? Turn around with a gentle bank and fly through it from either
-      side.
+    helpAfterSeconds: 45
+    timeoutSeconds: 0
+    howTo: Fly straight out along the runway and through Gate A, 200 m ahead at 40
+      m height. In FBWA the right stick sets the bank and pitch angle; centred, the
+      wings stay level.
+    hint: Too low? Raise the nose a little and add throttle. Stay above 15 m in FBWA,
+      and keep the bank under 50 degrees.
   - title: Fixed-wing flight
     kind: 5
     modes: 05000000
@@ -119,15 +128,14 @@ MonoBehaviour:
     value: 0
     tolerance: 15
     scored: 1
-    logKind: none
+    logKind: transition
     showVisual: 0
-    helpAfterSeconds: 15
-    timeoutSeconds: 60
-    howTo: The wing now carries the aircraft and the lift motors stop helping once
-      it is fast enough. Keep the wings level and the throttle at about three quarters.
-      This step completes by itself.
-    hint: Still not complete? The aircraft is too slow. Add throttle and keep the
-      nose level; do not climb steeply.
+    helpAfterSeconds: 45
+    timeoutSeconds: 0
+    howTo: 'Keep flying in FBWA until the transition is complete: the wing carries
+      the aircraft and the lift motors stop.'
+    hint: The transition needs airspeed. Keep the throttle at three quarters or more
+      and the wings level.
   - title: Fly through Gate B
     kind: 3
     modes: 05000000
@@ -139,14 +147,13 @@ MonoBehaviour:
     scored: 1
     logKind: cruise
     showVisual: 1
-    helpAfterSeconds: 60
-    timeoutSeconds: 180
-    howTo: 'Turn right: a little right stick to bank, about 30 degrees, and a little
-      back stick to hold the height. Level the wings when the aircraft points back
-      towards you. Fly through the yellow Gate B, about 120 m to the right of the
-      runway, at about 40 m.'
-    hint: To stop a turn, level the wings with the right stick. When the aircraft
-      flies towards you, its left and right look reversed from your point of view.
+    helpAfterSeconds: 45
+    timeoutSeconds: 0
+    howTo: Turn right (right stick to the right, then centre it to hold the bank)
+      and fly through Gate B, 120 m to the right of the runway and 100 m out, at
+      40 m height. Level the wings when you line up with the gate.
+    hint: Bank, then pull back slightly to keep the height in the turn. Keep the
+      bank under 50 degrees.
   - title: Select QRTL
     kind: 1
     modes: 15000000
@@ -156,31 +163,30 @@ MonoBehaviour:
     value: 0
     tolerance: 15
     scored: 1
-    logKind: landing
+    logKind: none
     showVisual: 0
-    helpAfterSeconds: 20
-    timeoutSeconds: 90
-    howTo: 'Select QRTL: SD down, SB middle. The aircraft flies back to the pad,
-      changes to hover flight and lands by itself. Watch it all the way down.'
-    hint: 'QRTL is also the recovery switch: use it whenever you lose sight of the
-      aircraft or its orientation.'
-  - title: Land on the pad
+    helpAfterSeconds: 45
+    timeoutSeconds: 0
+    howTo: 'Select QRTL: SD down, SB middle (or hold the left grip). The autopilot
+      flies home and lands.'
+    hint: 
+  - title: Automatic landing
     kind: 6
-    modes: 
+    modes: 15000000
     center: {x: 0, y: 0, z: 0}
     halfSize: {x: 5, y: 5, z: 2}
     holdSeconds: 0
     value: 15
     tolerance: 2.5
     scored: 1
-    logKind: landing
+    logKind: none
     showVisual: 1
-    helpAfterSeconds: 90
-    timeoutSeconds: 300
-    howTo: Watch the aircraft. It slows down, hovers over the pad and descends by
-      itself. Leave the sticks centred.
-    hint: This can take a minute. Do not change the mode.
-  - title: Disarm
+    helpAfterSeconds: 45
+    timeoutSeconds: 0
+    howTo: Watch QRTL fly the aircraft home, slow down and land on the pad. Hands
+      off the sticks.
+    hint: 
+  - title: Disarm the motors
     kind: 7
     modes: 
     center: {x: 0, y: 0, z: 0}
@@ -189,20 +195,42 @@ MonoBehaviour:
     value: 0
     tolerance: 15
     scored: 1
-    logKind: landing
+    logKind: none
     showVisual: 0
-    helpAfterSeconds: 30
-    timeoutSeconds: 120
-    howTo: Flip SA to DISARM. The motors stop. Well done.
-    hint: If the motors have already stopped by themselves, still flip SA to DISARM,
-      so that the next arming works.
+    helpAfterSeconds: 45
+    timeoutSeconds: 0
+    howTo: The aircraft is on the ground. Flip SA to DISARM (hold A for half a second).
+      The motors stop.
+    hint: Already disarmed by the autopilot after landing? Then this step completes
+      by itself.
   limits:
-    maxAltitude: 80
-    maxDistance: 300
+    maxAltitude: 120
+    maxDistance: 450
     maxBankHover: 35
     maxBankFixedWing: 50
     minAltFixedWing: 15
     maxTouchdownSpeed: 3
     timeLimit: 600
-    allowedModes: 050000001100000012000000130000001400000015000000
+    allowedModes: 13000000120000000500000015000000
     warnFraction: 0.8
+  rubric:
+  - metric: 7
+    good: 2
+    bad: 15
+    weight: 0.3
+  - metric: 8
+    good: 8
+    bad: 25
+    weight: 0.15
+  - metric: 9
+    good: 3
+    bad: 15
+    weight: 0.25
+  - metric: 12
+    good: 0.5
+    bad: 3
+    weight: 0.1
+  - metric: 13
+    good: 0
+    bad: 3
+    weight: 0.2

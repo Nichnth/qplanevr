@@ -14,8 +14,8 @@ public class ScenarioObjective
     public float holdSeconds;                            // how long the condition must hold
     public float value;                                  // Heading: degrees from take-off heading. Land: pad radius (m)
     public float tolerance = 15f;                        // Heading: +/- degrees. Land: max touchdown descent (m/s)
-    public bool scored = true;                           // false: logged with kind "none", Phase 9 computes no metric
-    public string logKind = "hover";                     // Phase 9 kind: takeoff, hover, transition, cruise, landing, none
+    public bool scored = true;                           // false: preparation step, no metric is taken (Level 4 steps 1-5)
+    public string logKind = "hover";                     // takeoff, hover, transition, cruise, landing, none (metric windows)
     public bool showVisual = true;
     public float helpAfterSeconds = 45f;                 // open the how-to panel if not done by then (0 = never)
     public float timeoutSeconds;                         // fail if not done by then (0 = no timeout)
@@ -37,12 +37,70 @@ public class ScenarioLimits
     public float warnFraction = 0.8f;        // warn at this fraction of a limit
 }
 
+// Flight metrics of the score (report chapter 3.4.5, Table 3.11). Smaller is better for every metric.
+public enum ScoreMetric
+{
+    TimeToAltitude, TakeoffOvershoot, TakeoffDrift,
+    HoverAltitudeRms, HoverPositionRms, HoverMaxDrift, HoverHeadingRms,
+    TransitionAltitudeLoss, TransitionDuration, CruiseAltitudeRms,
+    TouchdownDistance, TouchdownDescent,
+    StickSmoothness, LimitViolations
+}
+
+[Serializable]
+public class ScoreItem
+{
+    public ScoreMetric metric;
+    public float good;       // subscore 1 at or below this value
+    public float bad;        // subscore 0 at or above this value
+    public float weight;
+
+    public static string Label(ScoreMetric m)
+    {
+        switch (m)
+        {
+            case ScoreMetric.TimeToAltitude: return "Time to reach the target height";
+            case ScoreMetric.TakeoffOvershoot: return "Height overshoot on take-off";
+            case ScoreMetric.TakeoffDrift: return "Sideways drift on take-off";
+            case ScoreMetric.HoverAltitudeRms: return "Height error in hover (RMS)";
+            case ScoreMetric.HoverPositionRms: return "Position error in hover (RMS)";
+            case ScoreMetric.HoverMaxDrift: return "Largest drift in hover";
+            case ScoreMetric.HoverHeadingRms: return "Heading error in hover (RMS)";
+            case ScoreMetric.TransitionAltitudeLoss: return "Height lost in the transition";
+            case ScoreMetric.TransitionDuration: return "Transition time";
+            case ScoreMetric.CruiseAltitudeRms: return "Height error in cruise (RMS)";
+            case ScoreMetric.TouchdownDistance: return "Touchdown distance from the pad centre";
+            case ScoreMetric.TouchdownDescent: return "Descent speed at touchdown";
+            case ScoreMetric.StickSmoothness: return "Stick smoothness";
+            case ScoreMetric.LimitViolations: return "Flight limit warnings and breaches";
+        }
+        return m.ToString();
+    }
+
+    public static string Unit(ScoreMetric m)
+    {
+        switch (m)
+        {
+            case ScoreMetric.TimeToAltitude:
+            case ScoreMetric.TransitionDuration: return "s";
+            case ScoreMetric.HoverHeadingRms: return "deg";
+            case ScoreMetric.TouchdownDescent: return "m/s";
+            case ScoreMetric.StickSmoothness: return "full deflections/s";
+            case ScoreMetric.LimitViolations: return "";
+        }
+        return "m";
+    }
+}
+
 [CreateAssetMenu(menuName = "Training/Scenario", fileName = "Scenario")]
 public class ScenarioDefinition : ScriptableObject
 {
     public string id = "S0";
+    public int level;                        // 1..5; 0 = not a numbered level
     public string title = "";
     [TextArea(3, 8)] public string briefing = "";
+    public bool helpEnabled = true;          // false for the evaluation mission: no automatic help
     public ScenarioObjective[] objectives = new ScenarioObjective[0];
     public ScenarioLimits limits = new ScenarioLimits();
+    public ScoreItem[] rubric = new ScoreItem[0];
 }

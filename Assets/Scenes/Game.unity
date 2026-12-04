@@ -1441,6 +1441,9 @@ MonoBehaviour:
   bridge: {fileID: 2200000001}
   renderDelay: 0.03
   testPose: 0
+  useFixedOrigin: 1
+  originLat: -35.363261
+  originLon: 149.16523
 --- !u!114 &2100000003
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6618,6 +6621,8 @@ GameObject:
   - component: {fileID: 5000000003}
   - component: {fileID: 5000000004}
   - component: {fileID: 5000000005}
+  - component: {fileID: 5000000007}
+  - component: {fileID: 5000000006}
   m_Layer: 0
   m_Name: Training
   m_TagString: Untagged
@@ -6702,6 +6707,7 @@ MonoBehaviour:
   pauseVoidSeconds: 2
   linkGraceSeconds: 3
   warnRepeatSeconds: 8
+  modeGraceSeconds: 3
 --- !u!114 &5000000005
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6723,6 +6729,42 @@ MonoBehaviour:
   barWidth: 1
   lineWidth: 0.12
   poleDistance: 40
+--- !u!114 &5000000006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5000000000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d9a15edce649034c9963b894236ef4a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightScorer
+  runner: {fileID: 5000000004}
+  view: {fileID: 5000000002}
+  radio: {fileID: 1800000002}
+  rcInput: {fileID: 2400000003}
+  sampleHz: 10
+--- !u!114 &5000000007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5000000000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33149fe42397ab94db5d2892316d95b1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LevelSession
+  level: 0
+  runner: {fileID: 5000000004}
+  view: {fileID: 5000000002}
+  bridge: {fileID: 2200000001}
+  rcLink: {fileID: 2400000002}
+  unlockAllLevels: 0
+  startDelay: 2
 --- !u!1 &5100000000
 GameObject:
   m_ObjectHideFlags: 0
@@ -7536,6 +7578,7 @@ GameObject:
   - component: {fileID: 5100000073}
   - component: {fileID: 5100000074}
   - component: {fileID: 5100000075}
+  - component: {fileID: 5100000076}
   m_Layer: 5
   m_Name: MenuCanvas
   m_TagString: Untagged
@@ -7647,6 +7690,7 @@ MonoBehaviour:
   bridge: {fileID: 2200000001}
   view: {fileID: 5000000002}
   reset: {fileID: 5000000003}
+  session: {fileID: 5000000007}
   rcInput: {fileID: 1800000002}
   menuPanel: {fileID: 5100000080}
   listParent: {fileID: 5100000091}
@@ -7655,6 +7699,30 @@ MonoBehaviour:
   abortButton: {fileID: 5100000144}
   statusText: {fileID: 5100000163}
   requireLink: 1
+--- !u!114 &5100000076
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5100000070}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ce2de4b99dd1d14695a41c3834f80df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DebriefPanel
+  scorer: {fileID: 5000000006}
+  runner: {fileID: 5000000004}
+  canvasRoot: {fileID: 5100000071}
+  styleFrom: {fileID: 5100000163}
+  material: {fileID: 2100000, guid: 1d67217eba465a42e901d271ae3ab2a1, type: 2}
+  worldOrigin: {fileID: 2000000001}
+  size: {x: 760, y: 900}
+  gap: 30
+  pathColor: {r: 0.1, g: 0.8, b: 1, a: 1}
+  markerColor: {r: 1, g: 0.3, b: 0.9, a: 1}
+  pathWidth: 0.6
+  markerSize: 2.5
 --- !u!1 &5100000080
 GameObject:
   m_ObjectHideFlags: 0

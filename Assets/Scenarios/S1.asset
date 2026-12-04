@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: S1
   m_EditorClassIdentifier: Assembly-CSharp::ScenarioDefinition
   id: S1
-  title: 1. VTOL take-off
-  briefing: 'Lesson 1: VTOL take-off. You lift the aircraft straight up off the pad,
-    hold it inside a box at 10 m, then let it land by itself. You fly in QLOITER:
-    the aircraft holds its position and height when the sticks are centred. Keep
-    your eyes on the aircraft; this panel closes by itself once you are flying. Press
-    B on the right controller, or the how-to button SE on the radio, to open or close
-    it.'
+  level: 1
+  title: 'Level 1: VTOL take-off'
+  briefing: 'Level 1 of the quadplane operator training. Goal: arm, take off vertically,
+    hold the height with the throttle, and land with the autopilot. Mode QLOITER
+    holds the position and the height while the sticks are centred, so you only work
+    the throttle. QLAND then lands the aircraft by itself. Time limit 4 minutes.'
+  helpEnabled: 1
   objectives:
   - title: Arm the motors
     kind: 0
@@ -32,18 +32,21 @@ MonoBehaviour:
     scored: 1
     logKind: takeoff
     showVisual: 0
-    helpAfterSeconds: 30
+    helpAfterSeconds: 45
     timeoutSeconds: 0
-    howTo: 'Select QLOITER: SD up, SB up. The mode name shows on the banner below
-      the panel. Pull the throttle stick fully down. Flip SA to ARM. The lift motors
-      start to spin slowly.'
+    howTo: 'Select QLOITER: SD up, SB up. Pull the throttle (left stick) fully down.
+      Then flip SA to ARM (hold A for half a second). The lift motors start to spin
+      slowly.
+
+
+      Controller: hold A = SA (arm/disarm). Y / X = SB up / down.
+      Tap the left grip = SD up/down; hold the left grip = QRTL.'
     hint: 'Nothing happens? Read the message line on the banner. Usual causes: the
       throttle is not fully down, the mode is wrong, or the simulator is still starting
-      (wait 30 seconds). If SA was already at ARM, flip it to DISARM and back to
-      ARM.'
+      (wait 30 seconds). If SA was already at ARM, flip it to DISARM and back.'
   - title: Climb to 10 m
     kind: 2
-    modes: 1300000012000000
+    modes: 13000000
     center: {x: 0, y: 0, z: 10}
     halfSize: {x: 5, y: 5, z: 2}
     holdSeconds: 5
@@ -53,12 +56,12 @@ MonoBehaviour:
     logKind: takeoff
     showVisual: 1
     helpAfterSeconds: 45
-    timeoutSeconds: 180
-    howTo: Push the throttle stick slowly above the middle. The aircraft lifts off
-      and climbs. When it is inside the yellow box at 10 m, bring the throttle back
-      to the middle. Keep it inside the box for 5 seconds.
-    hint: Middle throttle holds the height in QLOITER. Centre the right stick and
-      the aircraft stops drifting.
+    timeoutSeconds: 0
+    howTo: Push the throttle above the middle. The aircraft climbs straight up. Climb
+      into the yellow box 10 m above the pad, then click the left stick (throttle
+      to the middle) to hold the height. Stay in the box for 5 seconds.
+    hint: The aircraft only climbs while the throttle is above the middle. Below
+      the middle it descends.
   - title: Select QLAND
     kind: 1
     modes: 14000000
@@ -68,17 +71,16 @@ MonoBehaviour:
     value: 0
     tolerance: 15
     scored: 1
-    logKind: landing
+    logKind: none
     showVisual: 0
-    helpAfterSeconds: 20
-    timeoutSeconds: 90
-    howTo: 'Select QLAND: SD down, SB up. The aircraft starts to descend by itself.
-      Leave the sticks centred.'
-    hint: SD down selects the recovery modes. The banner shows QLAND when the switches
-      are right.
-  - title: Land on the pad
+    helpAfterSeconds: 45
+    timeoutSeconds: 0
+    howTo: 'Select QLAND: SD down, SB up (tap the left grip). The autopilot now lands
+      the aircraft by itself.'
+    hint: The banner shows the mode name. QLAND = SD down with SB up.
+  - title: Land
     kind: 6
-    modes: 
+    modes: 14000000
     center: {x: 0, y: 0, z: 0}
     halfSize: {x: 5, y: 5, z: 2}
     holdSeconds: 0
@@ -87,12 +89,12 @@ MonoBehaviour:
     scored: 1
     logKind: landing
     showVisual: 1
-    helpAfterSeconds: 60
-    timeoutSeconds: 180
-    howTo: Let the aircraft land by itself. Use the right stick only if it drifts
-      away from the pad.
-    hint: QLAND slows down for the last few metres. Be patient.
-  - title: Disarm
+    helpAfterSeconds: 45
+    timeoutSeconds: 0
+    howTo: Let QLAND bring the aircraft down onto the pad. Keep your hands off the
+      right stick.
+    hint: QLAND descends slowly. Wait for the touchdown.
+  - title: Disarm the motors
     kind: 7
     modes: 
     center: {x: 0, y: 0, z: 0}
@@ -101,20 +103,42 @@ MonoBehaviour:
     value: 0
     tolerance: 15
     scored: 1
-    logKind: landing
+    logKind: none
     showVisual: 0
-    helpAfterSeconds: 20
-    timeoutSeconds: 120
-    howTo: Flip SA to DISARM. The motors stop. Well done.
-    hint: If the motors have already stopped by themselves, still flip SA to DISARM,
-      so that the next arming works.
+    helpAfterSeconds: 45
+    timeoutSeconds: 0
+    howTo: The aircraft is on the ground. Flip SA to DISARM (hold A for half a second).
+      The motors stop.
+    hint: Already disarmed by the autopilot after landing? Then this step completes
+      by itself.
   limits:
     maxAltitude: 25
-    maxDistance: 30
-    maxBankHover: 30
-    maxBankFixedWing: 55
+    maxDistance: 40
+    maxBankHover: 35
+    maxBankFixedWing: 50
     minAltFixedWing: 15
     maxTouchdownSpeed: 3
     timeLimit: 240
-    allowedModes: 1100000012000000130000001400000015000000
+    allowedModes: 130000001400000012000000
     warnFraction: 0.8
+  rubric:
+  - metric: 0
+    good: 10
+    bad: 40
+    weight: 0.2
+  - metric: 1
+    good: 0.5
+    bad: 5
+    weight: 0.2
+  - metric: 2
+    good: 1
+    bad: 6
+    weight: 0.3
+  - metric: 12
+    good: 0.5
+    bad: 3
+    weight: 0.1
+  - metric: 13
+    good: 0
+    bad: 3
+    weight: 0.2
