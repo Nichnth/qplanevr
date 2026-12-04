@@ -37,7 +37,7 @@ public static class TrainingLevelsBuilder
 
     // ---------------------------------------------------------------- scenes
 
-    static void BuildScenes()
+    internal static void BuildScenes()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         var defs = new ScenarioDefinition[LevelSession.LevelCount];
@@ -58,8 +58,13 @@ public static class TrainingLevelsBuilder
         for (int lvl = 1; lvl <= LevelSession.LevelCount; lvl++)
         {
             string path = LevelFolder + "/" + LevelSession.SceneName(lvl) + ".unity";
-            AssetDatabase.DeleteAsset(path);
-            if (!AssetDatabase.CopyAsset(GameScene, path)) { Debug.LogError("Could not copy the scene to " + path); return; }
+            if (File.Exists(path))
+            {
+                // Overwrite the contents only, so the scene keeps its GUID (.meta) and nothing that refers to it breaks.
+                File.Copy(GameScene, path, true);
+                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+            }
+            else if (!AssetDatabase.CopyAsset(GameScene, path)) { Debug.LogError("Could not copy the scene to " + path); return; }
             EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
             if (!Wire(lvl, defs)) return;
             EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene());

@@ -8,7 +8,9 @@ using UnityEngine.UI;
 // with their good and bad thresholds, the last five attempts of this level, and a 3D replay of the flight path
 // with a slider that shows time, height, airspeed and mode. Built at runtime beside the menu board, inside the
 // menu canvas, so the canvas' XR pointer raycaster also drives the slider.
-public class DebriefPanel : MonoBehaviour
+// The panel grows with its text (FitPanelHeight) and has a close X (ClosablePanel). The runner's end-of-level
+// advice ("if the aircraft is still flying...") is shown here; the how-to panel stays closed so it does not cover it.
+public class DebriefPanel : MonoBehaviour, IClosable
 {
     public FlightScorer scorer;
     public ScenarioRunner runner;
@@ -16,6 +18,9 @@ public class DebriefPanel : MonoBehaviour
     public TMP_Text styleFrom;             // the menu's status text: font and colour
     public Material material;              // TrainingUnlit, for the path line and the replay marker
     public Transform worldOrigin;          // SitlHome: the pad, x East, y Up, z North
+    public UiTheme theme;                  // optional: the Figma panel look (fonts, panel sprite, colours)
+    public HowToPanel howTo;               // closed while the debrief is shown
+    public float minHeight = 700f, maxHeight = 1400f;
     public Vector2 size = new Vector2(760f, 900f);
     public float gap = 30f;                // px between the menu board and the debrief
     public Color pathColor = new Color(0.1f, 0.8f, 1f);
@@ -24,25 +29,39 @@ public class DebriefPanel : MonoBehaviour
 
     static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
     RectTransform panel;
-    TMP_Text header, body, replayText;
+    TMP_Text header, resultText, body, replayText;
     Slider slider;
     LineRenderer line;
     Transform marker;
     ScoreResult shown;
+    string advice = "";                    // the runner's result text for this attempt
 
     void OnEnable()
     {
         if (scorer != null) scorer.Scored += Show;
-        if (runner != null) runner.ScenarioStarted += OnRunStart;
+        if (runner != null) { runner.ScenarioStarted += OnRunStart; runner.HowTo += OnHowTo; }
     }
 
     void OnDisable()
     {
         if (scorer != null) scorer.Scored -= Show;
-        if (runner != null) runner.ScenarioStarted -= OnRunStart;
+        if (runner != null) { runner.ScenarioStarted -= OnRunStart; runner.HowTo -= OnHowTo; }
     }
 
-    void OnRunStart(ScenarioDefinition s) { Hide(); }
+    void OnRunStart(ScenarioDefinition s) { advice = ""; Hide(); }
+
+    // The runner says the result after the scorer has scored, so the text is added to a debrief that is already shown.
+    void OnHowTo(HowToReason reason, string title, string text)
+    {
+        if (reason != HowToReason.Result) return;
+        advice = text.Replace(" Your score and the debrief are on the menu board.", "");
+        if (shown != null) Render();
+    }
+
+    public bool IsOpen { get { return panel != null && panel.gameObject.activeSelf; } }
+    public RectTransform Rect { get { return panel; } }
+    public void Close() { if (panel != null) panel.gameObject.SetActive(false); }   // keeps the replay path in the field
+    public void Reopen() { if (shown != null) { panel.gameObject.SetActive(true); if (howTo != null) howTo.Close(); } }
 
     void Build()
     {
@@ -54,26 +73,57 @@ public class DebriefPanel : MonoBehaviour
         panel.pivot = new Vector2(0f, 0.5f);
         panel.anchoredPosition = new Vector2(gap, 0f);
         panel.sizeDelta = size;
-        go.GetComponent<Image>().color = new Color(0.05f, 0.08f, 0.12f, 0.92f);
+        var bg = go.GetComponent<Image>();
+        if (theme != null && theme.panelSprite != null) { bg.sprite = theme.panelSprite; bg.type = Image.Type.Sliced; bg.color = Color.white; }
+        else bg.color = new Color(0.05f, 0.08f, 0.12f, 0.92f);
 
-        header = Text("Header", 20f, 110f, 40f, FontStyles.Bold);
-        body = Text("Body", 135f, 560f, 24f, FontStyles.Normal);
-        replayText = Text("ReplayText", 710f, 70f, 24f, FontStyles.Normal);
+        bool themed = theme != null;
+        header = Text("Header", 30f, 70f, themed ? theme.Px(theme.titleSizePx) : 40f, themed ? FontStyles.UpperCase : FontStyles.Bold,
+                      themed ? theme.titleFont : null);
+        header.alignment = TextAlignmentOptions.Center;
+        if (themed)
+        {
+            header.enableAutoSizing = true; header.fontSizeMin = 24f; header.fontSizeMax = theme.Px(theme.titleSizePx);
+            header.textWrappingMode = TextWrappingModes.NoWrap;
+            var tt = header.gameObject.AddComponent<TwoToneText>();
+            tt.lowerTint = theme.titleLowerTint; tt.lowerAmount = theme.titleLowerAmount; tt.split = theme.splitAboveBaseline;
+        }
+        resultText = Text("Result", 100f, 40f, 30f, FontStyles.Normal, null);
+        resultText.alignment = TextAlignmentOptions.Center;
+        // Body between the header and the replay area; the panel height follows it.
+        body = Text("Body", 150f, 10f, 24f, FontStyles.Normal, null);
+        body.rectTransform.anchorMin = Vector2.zero; body.rectTransform.anchorMax = Vector2.one;
+        body.rectTransform.offsetMin = new Vector2(40f, 170f); body.rectTransform.offsetMax = new Vector2(-40f, -150f);
+        replayText = Text("ReplayText", 0f, 70f, 24f, FontStyles.Normal, null);
+        Bottom(replayText.rectTransform, 90f, 70f);
 
         GameObject sg = DefaultControls.CreateSlider(new DefaultControls.Resources());
         sg.name = "ReplaySlider";
         var sr = sg.GetComponent<RectTransform>();
         sr.SetParent(panel, false);
-        sr.anchorMin = new Vector2(0f, 1f); sr.anchorMax = new Vector2(1f, 1f); sr.pivot = new Vector2(0.5f, 1f);
-        sr.offsetMin = new Vector2(40f, -840f); sr.offsetMax = new Vector2(-40f, -790f);
+        Bottom(sr, 30f, 50f);
         slider = sg.GetComponent<Slider>();
         slider.wholeNumbers = true;
-        foreach (Image im in sg.GetComponentsInChildren<Image>()) im.color = im.gameObject.name == "Handle" ? markerColor : new Color(0.6f, 0.7f, 0.8f);
+        Color handle = theme != null ? theme.button : markerColor;
+        Color track = theme != null ? theme.panelBorder : new Color(0.6f, 0.7f, 0.8f);
+        foreach (Image im in sg.GetComponentsInChildren<Image>()) im.color = im.gameObject.name == "Handle" ? handle : track;
         slider.onValueChanged.AddListener(OnSlider);
+
+        var fit = go.AddComponent<FitPanelHeight>();
+        fit.panel = panel; fit.text = body;
+        fit.minHeight = minHeight; fit.maxHeight = maxHeight; fit.fontSize = 24f; fit.minFontSize = 18f;
+        var close = go.AddComponent<ClosablePanel>();
+        close.theme = theme; close.owner = this;
         panel.gameObject.SetActive(false);
     }
 
-    TMP_Text Text(string name, float top, float height, float fontSize, FontStyles style)
+    static void Bottom(RectTransform rt, float bottom, float height)
+    {
+        rt.anchorMin = new Vector2(0f, 0f); rt.anchorMax = new Vector2(1f, 0f); rt.pivot = new Vector2(0.5f, 0f);
+        rt.offsetMin = new Vector2(40f, bottom); rt.offsetMax = new Vector2(-40f, bottom + height);
+    }
+
+    TMP_Text Text(string name, float top, float height, float fontSize, FontStyles style, TMP_FontAsset font)
     {
         var go = new GameObject(name, typeof(RectTransform));
         var rt = go.GetComponent<RectTransform>();
@@ -82,6 +132,9 @@ public class DebriefPanel : MonoBehaviour
         rt.offsetMin = new Vector2(40f, -(top + height)); rt.offsetMax = new Vector2(-40f, -top);
         var t = go.AddComponent<TextMeshProUGUI>();
         if (styleFrom != null) { t.font = styleFrom.font; t.color = styleFrom.color; }
+        if (font != null) t.font = font;
+        else if (theme != null && theme.bodyFont != null) t.font = theme.bodyFont;
+        if (theme != null) t.color = theme.text;
         t.fontSize = fontSize;
         t.fontStyle = style;
         t.textWrappingMode = TextWrappingModes.Normal;
@@ -94,18 +147,34 @@ public class DebriefPanel : MonoBehaviour
         Build();
         shown = r;
         panel.gameObject.SetActive(true);
+        if (howTo != null) howTo.Close();
+        Render();
+        DrawPath(r.path);
+        slider.minValue = 0;
+        slider.maxValue = Mathf.Max(0, r.path.Count - 1);
+        slider.interactable = r.path.Count > 1;
+        slider.SetValueWithoutNotify(slider.maxValue);
+        OnSlider(slider.maxValue);
+    }
+
+    void Render()
+    {
+        ScoreResult r = shown;
         var sb = new StringBuilder();
         if (!r.counts)
         {
-            header.text = r.title + "\n<size=28>Run stopped</size>";
-            sb.Append(r.reason).Append("\n\nThis attempt does not count and gets no score.");
+            header.text = r.title;
+            resultText.text = "Run stopped";
+            sb.Append(advice.Length > 0 ? advice : r.reason).Append("\n\nThis attempt does not count and gets no score.\n");
         }
         else
         {
             bool pass = r.state == RunState.Passed;
-            header.text = r.title + "\n<size=30>" + (pass ? "<color=#4CE066>PASSED</color>" : "<color=#FF5A4A>NOT PASSED</color>") +
-                          "   Score " + Mathf.RoundToInt(r.score) + " / 100   " + Clock(r.seconds) + "</size>";
-            if (!pass) sb.Append(r.reason).Append("\n\n");
+            header.text = r.title;
+            resultText.text = (pass ? "<color=#4CE066>PASSED</color>" : "<color=#FF5A4A>NOT PASSED</color>") +
+                              "   Score " + Mathf.RoundToInt(r.score) + " / 100   " + Clock(r.seconds);
+            if (advice.Length > 0) sb.Append(advice).Append("\n\n");
+            else if (!pass) sb.Append(r.reason).Append("\n\n");
             sb.Append("<b>Top mistakes</b> (points lost)\n");
             var worst = new List<ScoreLine>(r.lines);
             worst.Sort((a, b) => b.lost.CompareTo(a.lost));
@@ -130,13 +199,6 @@ public class DebriefPanel : MonoBehaviour
             sb.Append(a.when).Append("   ").Append(a.passed ? "passed" : "not passed").Append("   ")
               .Append(Mathf.RoundToInt(a.score)).Append(" / 100   ").Append(Clock(a.seconds)).Append('\n');
         body.text = sb.ToString();
-
-        DrawPath(r.path);
-        slider.minValue = 0;
-        slider.maxValue = Mathf.Max(0, r.path.Count - 1);
-        slider.interactable = r.path.Count > 1;
-        slider.SetValueWithoutNotify(slider.maxValue);
-        OnSlider(slider.maxValue);
     }
 
     static string Clock(float s) { return (int)(s / 60f) + ":" + ((int)(s % 60f)).ToString("00"); }

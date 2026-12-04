@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d59080272fe4aa74f918fb854ae729de, type: 3}
+  m_Name: UiTheme
+  m_EditorClassIdentifier: Assembly-CSharp::UiTheme
+  titleFont: {fileID: 11400000, guid: 42d2699943f18084e98dd2816a027cb9, type: 2}
+  bodyFont: {fileID: 11400000, guid: dabc031226c83df41a79a49c5ff0e78e, type: 2}
+  panelSprite: {fileID: 21300000, guid: bd1e5d05af351d147b1d11f2ffb4771c, type: 3}
+  panelFill: {r: 0.22745098, g: 0.22745098, b: 0.22745098, a: 0.7019608}
+  panelBorder: {r: 0.6, g: 0.6, b: 0.6, a: 1}
+  scale: 3
+  borderPx: 4
+  radiusPx: 8
+  paddingPx: 16
+  gapPx: 16
+  titleSizePx: 20
+  bodySizePx: 12
+  buttonSizePx: 10
+  text: {r: 1, g: 1, b: 1, a: 1}
+  titleLowerTint: {r: 0.22745098, g: 0.22745098, b: 0.22745098, a: 1}
+  titleLowerAmount: 0.15
+  splitAboveBaseline: 0.4
+  button: {r: 0.92941177, g: 0.32156864, b: 0.3529412, a: 1}
+  buttonLower: {r: 0.8509804, g: 0.14117648, b: 0.3882353, a: 1}
+  buttonHover: {r: 1, g: 1, b: 1, a: 1}
+  buttonHoverLower: {r: 0.92941177, g: 0.32156864, b: 0.3529412, a: 1}
+  buttonPressed: {r: 0.8509804, g: 0.14117648, b: 0.3882353, a: 1}
+  buttonPressedLower: {r: 0.5882353, g: 0.078431375, b: 0.27450982, a: 1}
+  buttonDisabled: {r: 0.74509805, g: 0.74509805, b: 0.74509805, a: 1}
+  buttonDisabledLower: {r: 0.5882353, g: 0.5882353, b: 0.5882353, a: 1}

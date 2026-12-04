@@ -19,6 +19,7 @@ public class MainMenu : MonoBehaviour
     public Button buttonPrefab;            // a Button with a TMP_Text child, placed inside listParent
     public Button restartButton, abortButton;
     public TMP_Text statusText;            // keep outside menuPanel so it stays visible
+    public TMP_Text titleText;             // optional panel title (Figma theme); without it the title is the first status line
     public bool requireLink = true;
 
     readonly List<Button> levelButtons = new List<Button>();
@@ -27,6 +28,24 @@ public class MainMenu : MonoBehaviour
     float nextText;
 
     int Level { get { return session != null ? session.level : 0; } }
+
+    // A closed menu board or banner (X button) comes back when a run starts or ends.
+    void OnEnable()
+    {
+        if (runner == null) return;
+        runner.ScenarioStarted += OnRunStarted;
+        runner.Finished += OnRunFinished;
+    }
+
+    void OnDisable()
+    {
+        if (runner == null) return;
+        runner.ScenarioStarted -= OnRunStarted;
+        runner.Finished -= OnRunFinished;
+    }
+
+    void OnRunStarted(ScenarioDefinition s) { ClosablePanel.ReopenBoards(); }
+    void OnRunFinished(RunState state, string reason) { ClosablePanel.ReopenBoards(); }
 
     void Start()
     {
@@ -97,8 +116,14 @@ public class MainMenu : MonoBehaviour
         Refresh();
         MavStats st = bridge.GetStats();
         sb.Length = 0;
-        if (Level == 0) sb.Append("FREE FLIGHT. Fly as you like, or choose a level.\n");
-        else sb.Append(Title(Level)).Append('\n');
+        string title = Level == 0 ? "Free flight" : Title(Level);
+        if (titleText != null)
+        {
+            if (titleText.text != title) titleText.text = title;
+            if (Level == 0) sb.Append("Fly as you like, or choose a level.\n");
+        }
+        else if (Level == 0) sb.Append("FREE FLIGHT. Fly as you like, or choose a level.\n");
+        else sb.Append(title).Append('\n');
         if (f.linkUp) sb.Append("SIMULATOR: connected");
         else if (st.ok == 0) sb.Append("SIMULATOR: no data yet. Is SITL running?");
         else sb.Append("SIMULATOR: lost ").Append((MavLinkBridge.Now - st.lastFrameTime).ToString("F0")).Append(" s ago");

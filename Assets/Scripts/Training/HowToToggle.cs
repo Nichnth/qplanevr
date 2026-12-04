@@ -4,18 +4,22 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 
 // Toggles the how-to panel from radio button SE, a Touch controller button, or the H key (Editor).
+// Also closes panels one by one (ClosablePanel.CloseTopOrReopen) from a second radio switch, or Escape in the
+// Editor. On the RadioMaster use a momentary switch (SH on most models), or any free switch: every flip closes one
+// panel; with all panels closed, the next flip opens them again. Find the control path the same way as for SE.
 public class HowToToggle : MonoBehaviour
 {
     public HowToPanel panel;
     public string radioNameContains = "";    // same text as RcInput's Device Name Contains
     public string radioControl = "";         // control path of SE found in step 8.6.4; empty = no radio toggle
+    public string radioCloseControl = "";    // control path of the close switch (e.g. SH); empty = no radio close
     public float threshold = 0.5f;
     public string touchBinding = "<XRController>{RightHand}/secondaryButton";   // B on the right Touch controller
 
     InputAction touch;
     InputDevice dev;
-    AxisControl ctl;                          // ButtonControl derives from AxisControl, so buttons work too
-    bool high, primed;
+    AxisControl toggleCtl, closeCtl;          // ButtonControl derives from AxisControl, so buttons work too
+    bool toggleHigh, closeHigh, primed;
 
     void OnEnable()
     {
@@ -35,11 +39,15 @@ public class HowToToggle : MonoBehaviour
 
     void Update()
     {
-        if (Keyboard.current != null && Keyboard.current.hKey.wasPressedThisFrame) panel.Toggle();
-        if (radioControl.Length == 0) return;
+        if (Keyboard.current != null)
+        {
+            if (Keyboard.current.hKey.wasPressedThisFrame) panel.Toggle();
+            if (Keyboard.current.escapeKey.wasPressedThisFrame) ClosablePanel.CloseTopOrReopen();
+        }
+        if (radioControl.Length == 0 && radioCloseControl.Length == 0) return;
         if (dev == null || !dev.added)
         {
-            dev = null; ctl = null; primed = false;
+            dev = null; toggleCtl = closeCtl = null; primed = false;
             foreach (InputDevice d in InputSystem.devices)
             {
                 if (!(d is Joystick) && !(d is Gamepad)) continue;
@@ -48,11 +56,16 @@ public class HowToToggle : MonoBehaviour
                 dev = d; break;
             }
             if (dev == null) return;
-            ctl = dev.TryGetChildControl<AxisControl>(radioControl);
+            if (radioControl.Length > 0) toggleCtl = dev.TryGetChildControl<AxisControl>(radioControl);
+            if (radioCloseControl.Length > 0) closeCtl = dev.TryGetChildControl<AxisControl>(radioCloseControl);
         }
-        if (ctl == null) return;
-        bool now = ctl.ReadValue() > threshold;
-        if (primed && now && !high) panel.Toggle();      // rising edge only
-        high = now; primed = true;                        // the first reading only records the position
+        bool t = toggleCtl != null && toggleCtl.ReadValue() > threshold;
+        bool c = closeCtl != null && closeCtl.ReadValue() > threshold;
+        if (primed)                                        // rising edges only; the first reading only records the positions
+        {
+            if (t && !toggleHigh) panel.Toggle();
+            if (c && !closeHigh) ClosablePanel.CloseTopOrReopen();
+        }
+        toggleHigh = t; closeHigh = c; primed = true;
     }
 }
