@@ -23,6 +23,8 @@ public class VirtualRadioPanel : MonoBehaviour
     {
         if (radio == null || text == null || Time.unscaledTime < next) return;
         next = Time.unscaledTime + 0.2f;
+        RcInput rm = RcInput.Current;
+        if (rm != null && (rm.Connected || rm.Calibrating)) { text.text = "RADIO (RadioMaster, Touch sticks off)\n" + rm.Status; return; }
         text.text = "RADIO (Touch controllers)\n" + radio.Status + (showHelp ? "\n\n" + Help : "");
     }
 }

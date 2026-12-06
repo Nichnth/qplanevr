@@ -21,6 +21,7 @@ public class MainMenu : MonoBehaviour
     public TMP_Text statusText;            // keep outside menuPanel so it stays visible
     public TMP_Text titleText;             // optional panel title (Figma theme); without it the title is the first status line
     public bool requireLink = true;
+    public HomePage home;                  // free-flight scene only; with it the board has a Home button instead of the levels
 
     readonly List<Button> levelButtons = new List<Button>();
     Button restartLevel, nextLevel, freeFlight;
@@ -49,7 +50,11 @@ public class MainMenu : MonoBehaviour
 
     void Start()
     {
-        if (Level == 0)
+        if (Level == 0 && home != null)
+        {
+            Make("Home", () => HomePage.GoHome(session));          // levels are chosen on the home page
+        }
+        else if (Level == 0)
         {
             for (int i = 1; i <= LevelSession.LevelCount; i++)
             {
@@ -60,8 +65,9 @@ public class MainMenu : MonoBehaviour
         else
         {
             restartLevel = Make("Restart level", () => { if (session != null) session.Restart(); });
-            nextLevel = Make("Next level", () => { if (session != null) session.Load(Level + 1); });
-            freeFlight = Make("Back to free flight", () => { if (session != null) session.Load(0); });
+            nextLevel = Make("Next level", () => { HomePage.ShowOnLoad = false; if (session != null) session.Load(Level + 1); });
+            freeFlight = Make("Free flight", () => { HomePage.ShowOnLoad = false; if (session != null) session.Load(0); });
+            Make("Home", () => HomePage.GoHome(session));
         }
         buttonPrefab.gameObject.SetActive(false);
         if (restartButton != null) restartButton.gameObject.SetActive(false);
@@ -120,7 +126,7 @@ public class MainMenu : MonoBehaviour
         if (titleText != null)
         {
             if (titleText.text != title) titleText.text = title;
-            if (Level == 0) sb.Append("Fly as you like, or choose a level.\n");
+            if (Level == 0) sb.Append(home != null ? "Fly as you like. Levels are on the home page.\n" : "Fly as you like, or choose a level.\n");
         }
         else if (Level == 0) sb.Append("FREE FLIGHT. Fly as you like, or choose a level.\n");
         else sb.Append(title).Append('\n');
@@ -136,7 +142,9 @@ public class MainMenu : MonoBehaviour
                                            .Append(" km from the pad: check Pad Lat/Lon in FlightView and -L in the start command\n");
             else sb.Append("Distance from the pad ").Append(f.distance.ToString("F0")).Append(" m\n");
         }
-        if (rcInput != null) sb.Append(rcInput.Status).Append('\n');
+        RcInput radio = RcInput.Current;           // the RadioMaster when plugged in, else the Touch controllers
+        if (radio != null && (radio.Connected || radio.Calibrating)) sb.Append(radio.Status).Append('\n');
+        else if (rcInput != null) sb.Append(rcInput.Status).Append('\n');
         if (runner.State == RunState.Resetting) sb.Append("Reset: ").Append(reset.Status).Append('\n');
         if (runner.State == RunState.Running) sb.Append(runner.Live).Append('\n');
         if (Level > 0 && runner.State == RunState.Idle && !f.linkUp) sb.Append("The level starts when the simulator is connected.\n");

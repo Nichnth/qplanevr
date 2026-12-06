@@ -31,8 +31,8 @@ public class UiTheme : ScriptableObject
     [Header("Buttons")]
     public Color button = new Color32(237, 82, 90, 255);         // #ED525A
     public Color buttonLower = new Color32(217, 36, 99, 255);    // #D92463
-    public Color buttonHover = Color.white;
-    public Color buttonHoverLower = new Color32(237, 82, 90, 255);
+    public Color buttonHover = new Color32(243, 57, 68, 255);        // #F33944
+    public Color buttonHoverLower = new Color32(230, 27, 73, 255);   // #E61B49
     public Color buttonPressed = new Color32(217, 36, 99, 255);
     public Color buttonPressedLower = new Color32(150, 20, 70, 255);
     public Color buttonDisabled = new Color32(190, 190, 190, 255);

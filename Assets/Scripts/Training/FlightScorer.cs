@@ -125,7 +125,7 @@ public class FlightScorer : MonoBehaviour
 
     float Stick(int ch)
     {
-        ushort p = rcInput != null && rcInput.isActiveAndEnabled ? rcInput.Pwm(ch) : radio != null ? radio.Pwm(ch) : (ushort)1500;
+        ushort p = rcInput != null && rcInput.isActiveAndEnabled && rcInput.Connected ? rcInput.Pwm(ch) : radio != null ? radio.Pwm(ch) : (ushort)1500;
         if (p == 0 || p == 65535) p = 1500;
         return Mathf.Clamp((p - 1500) / 500f, -1f, 1f);
     }

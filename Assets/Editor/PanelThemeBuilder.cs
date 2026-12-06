@@ -45,7 +45,7 @@ public static class PanelThemeBuilder
 
     // ---------------------------------------------------------------- assets
 
-    static UiTheme LoadOrCreateTheme()
+    internal static UiTheme LoadOrCreateTheme()
     {
         if (!AssetDatabase.IsValidFolder(Folder)) AssetDatabase.CreateFolder("Assets", "UI");
         var theme = AssetDatabase.LoadAssetAtPath<UiTheme>(ThemePath);
@@ -73,7 +73,7 @@ public static class PanelThemeBuilder
         return best != null ? AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(best) : null;
     }
 
-    static T Get<T>(GameObject go) where T : Component
+    internal static T Get<T>(GameObject go) where T : Component
     {
         T c = go.GetComponent<T>();
         return c != null ? c : go.AddComponent<T>();
@@ -134,7 +134,7 @@ public static class PanelThemeBuilder
 
     // ---------------------------------------------------------------- scene
 
-    static T Find<T>() where T : Object { return Object.FindFirstObjectByType<T>(FindObjectsInactive.Include); }
+    internal static T Find<T>() where T : Object { return Object.FindFirstObjectByType<T>(FindObjectsInactive.Include); }
 
     static bool StyleScene(UiTheme t)
     {
@@ -234,7 +234,8 @@ public static class PanelThemeBuilder
         var debrief = Find<DebriefPanel>();
         if (debrief != null) { debrief.theme = t; debrief.howTo = howTo; EditorUtility.SetDirty(debrief); }
         howTo.debrief = debrief;
-        howTo.avoid = new[] { canvas };          // the guide panel picks the side away from the menu board
+        var home = Find<HomePage>();             // the guide panel picks the side away from the menu board and home page
+        howTo.avoid = home != null ? new[] { canvas, (RectTransform)home.transform } : new[] { canvas };
 
         foreach (Object o in new Object[] { menu, howTo, title, board, howToRoot }) EditorUtility.SetDirty(o);
         return true;
@@ -242,14 +243,14 @@ public static class PanelThemeBuilder
 
     const float howToWidth = 820f;
 
-    static void Fit(GameObject host, RectTransform panel, TMP_Text text, float min, float max, float size)
+    internal static void Fit(GameObject host, RectTransform panel, TMP_Text text, float min, float max, float size)
     {
         var f = Get<FitPanelHeight>(host);
         f.panel = panel; f.text = text; f.minHeight = min; f.maxHeight = max; f.fontSize = size; f.minFontSize = size * 0.6f;
         EditorUtility.SetDirty(f);
     }
 
-    static void Closable(GameObject host, UiTheme t, MonoBehaviour owner, RectTransform corner)
+    internal static void Closable(GameObject host, UiTheme t, MonoBehaviour owner, RectTransform corner)
     {
         var c = Get<ClosablePanel>(host);
         c.theme = t; c.owner = owner; c.corner = corner;
@@ -257,7 +258,7 @@ public static class PanelThemeBuilder
     }
 
     // The banner canvas had no raycaster; give it the same XR pointer raycaster as the how-to canvas.
-    static void CopyRaycaster(GameObject from, GameObject to)
+    internal static void CopyRaycaster(GameObject from, GameObject to)
     {
         foreach (Component c in from.GetComponents<Component>())
         {
@@ -269,7 +270,7 @@ public static class PanelThemeBuilder
         }
     }
 
-    static T Child<T>(RectTransform parent, string name) where T : Component
+    internal static T Child<T>(RectTransform parent, string name) where T : Component
     {
         Transform tr = parent.Find(name);
         if (tr == null)
@@ -283,19 +284,19 @@ public static class PanelThemeBuilder
         return c != null ? c : tr.gameObject.AddComponent<T>();
     }
 
-    static void Stretch(RectTransform rt, float left, float top, float right, float bottom)
+    internal static void Stretch(RectTransform rt, float left, float top, float right, float bottom)
     {
         rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.pivot = new Vector2(0.5f, 0.5f);
         rt.offsetMin = new Vector2(left, bottom); rt.offsetMax = new Vector2(-right, -top);
     }
 
-    static void Top(RectTransform rt, float side, float top, float height)
+    internal static void Top(RectTransform rt, float side, float top, float height)
     {
         rt.anchorMin = new Vector2(0f, 1f); rt.anchorMax = new Vector2(1f, 1f); rt.pivot = new Vector2(0.5f, 1f);
         rt.offsetMin = new Vector2(side, -(top + height)); rt.offsetMax = new Vector2(-side, -top);
     }
 
-    static void Panel(Image img, UiTheme t)
+    internal static void Panel(Image img, UiTheme t)
     {
         if (img == null) return;
         Undo.RecordObject(img, "Panel theme");
@@ -306,7 +307,7 @@ public static class PanelThemeBuilder
         EditorUtility.SetDirty(img);
     }
 
-    static void Title(TMP_Text tx, UiTheme t)
+    internal static void Title(TMP_Text tx, UiTheme t)
     {
         if (t.titleFont != null) tx.font = t.titleFont;
         tx.fontStyle = FontStyles.UpperCase;
@@ -321,7 +322,7 @@ public static class PanelThemeBuilder
         EditorUtility.SetDirty(tx); EditorUtility.SetDirty(two);
     }
 
-    static void Body(TMP_Text tx, UiTheme t, float size)
+    internal static void Body(TMP_Text tx, UiTheme t, float size)
     {
         if (t.bodyFont != null) tx.font = t.bodyFont;
         tx.fontStyle = FontStyles.Normal;
@@ -332,7 +333,7 @@ public static class PanelThemeBuilder
         EditorUtility.SetDirty(tx);
     }
 
-    static void StyleButton(Button b, UiTheme t)
+    internal static void StyleButton(Button b, UiTheme t)
     {
         var img = b.GetComponent<Image>();
         if (img != null) { img.sprite = null; img.color = new Color(1, 1, 1, 0); img.raycastTarget = true; EditorUtility.SetDirty(img); }

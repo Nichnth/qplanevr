@@ -31,8 +31,8 @@ MonoBehaviour:
   splitAboveBaseline: 0.4
   button: {r: 0.92941177, g: 0.32156864, b: 0.3529412, a: 1}
   buttonLower: {r: 0.8509804, g: 0.14117648, b: 0.3882353, a: 1}
-  buttonHover: {r: 1, g: 1, b: 1, a: 1}
-  buttonHoverLower: {r: 0.92941177, g: 0.32156864, b: 0.3529412, a: 1}
+  buttonHover: {r: 0.9529412, g: 0.22352941, b: 0.26666668, a: 1}
+  buttonHoverLower: {r: 0.9019608, g: 0.105882354, b: 0.28627452, a: 1}
   buttonPressed: {r: 0.8509804, g: 0.14117648, b: 0.3882353, a: 1}
   buttonPressedLower: {r: 0.5882353, g: 0.078431375, b: 0.27450982, a: 1}
   buttonDisabled: {r: 0.74509805, g: 0.74509805, b: 0.74509805, a: 1}
