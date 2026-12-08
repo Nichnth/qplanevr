@@ -23,7 +23,7 @@ public static class PanelThemeBuilder
     static void ApplyMenu()
     {
         if (!EditorUtility.DisplayDialog("Apply panel theme",
-            "This restyles the menu, how-to, banner and debrief panels in Game.unity and then rebuilds " +
+            "This restyles the menu, how-to, banner, debrief and FPV panels in Game.unity and then rebuilds " +
             "Assets/Scenes/Levels/Level1 to Level5 from it. Commit to Git first.", "Apply", "Cancel")) return;
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
 
@@ -230,6 +230,8 @@ public static class PanelThemeBuilder
             Closable(bannerRoot.gameObject, t, null, bannerRoot);
         }
 
+        StyleFpv(t, menu.gameObject, pad, titleH, xRoom);
+
         // Debrief (built at runtime; it adds its own fit and close X)
         var debrief = Find<DebriefPanel>();
         if (debrief != null) { debrief.theme = t; debrief.howTo = howTo; EditorUtility.SetDirty(debrief); }
@@ -242,6 +244,82 @@ public static class PanelThemeBuilder
     }
 
     const float howToWidth = 820f;
+
+    // FPV panel: the camera picture, the HUD bands and the horizon keep their places; the background (Back) grows
+    // around them by the theme padding, gets the panel sprite, a "FPV camera" title on top and a close X
+    // (FpvPanelControl hides and reopens it, the same as the grip). Running it again gives the same result.
+    static void StyleFpv(UiTheme t, GameObject raycasterSource, float pad, float titleH, float xRoom)
+    {
+        var ctl = Find<FpvPanelControl>();
+        if (ctl == null || ctl.panel == null) { Debug.Log("No FPV panel (FpvPanelControl) in the scene: skipped."); return; }
+        var root = (RectTransform)ctl.panel.transform;
+        Transform backTr = root.Find("Back");
+        Image back = backTr != null ? backTr.GetComponent<Image>() : null;
+        if (back == null) { Debug.LogWarning("FPV panel has no Back image: skipped."); return; }
+
+        // Bounds of everything except the background, in the panel's own units.
+        Vector2 min = new Vector2(float.MaxValue, float.MaxValue), max = new Vector2(float.MinValue, float.MinValue);
+        var corners = new Vector3[4];
+        foreach (Transform ch in root)
+        {
+            if (ch == backTr || !(ch is RectTransform)) continue;
+            ((RectTransform)ch).GetWorldCorners(corners);
+            foreach (Vector3 c in corners)
+            {
+                Vector3 p = root.InverseTransformPoint(c);
+                min = Vector2.Min(min, p); max = Vector2.Max(max, p);
+            }
+        }
+        if (min.x > max.x) return;
+        float top = pad + titleH + t.Px(4f);
+        Vector2 size = new Vector2(max.x - min.x + 2f * pad, max.y - min.y + pad + top);
+        Vector2 centre = new Vector2((min.x + max.x) * 0.5f, (min.y - pad + max.y + top) * 0.5f);
+
+        Undo.RecordObject(root, "FPV theme");
+        var brt = back.rectTransform;
+        brt.anchorMin = brt.anchorMax = brt.pivot = new Vector2(0.5f, 0.5f);
+        brt.sizeDelta = size;
+        brt.anchoredPosition = centre - root.rect.center;
+        Panel(back, t);
+        back.raycastTarget = true;
+
+        TextMeshProUGUI title = Child<TextMeshProUGUI>(brt, "Title");
+        Top(title.rectTransform, pad + xRoom, pad, titleH);
+        Title(title, t);
+        title.text = "FPV camera";
+
+        // HUD: dark bands like the panel fill, theme fonts; the banner ("NO LINK") in the button red.
+        foreach (string band in new[] { "TopBand", "BottomBand" })
+        {
+            Transform b = root.Find(band);
+            Image bi = b != null ? b.GetComponent<Image>() : null;
+            if (bi == null) continue;
+            bi.sprite = null; bi.color = new Color(0f, 0f, 0f, 0.45f);
+            EditorUtility.SetDirty(bi);
+        }
+        var hud = ctl.panel.GetComponent<FpvHud>();
+        if (hud != null)
+        {
+            foreach (TMP_Text tx in new[] { hud.modeText, hud.armText, hud.batteryText, hud.bottomText })
+            {
+                if (tx == null) continue;
+                if (t.bodyFont != null) tx.font = t.bodyFont;
+                tx.fontStyle = FontStyles.Bold;
+                EditorUtility.SetDirty(tx);
+            }
+            if (hud.banner != null)
+            {
+                if (t.titleFont != null) hud.banner.font = t.titleFont;
+                hud.banner.fontStyle = FontStyles.UpperCase;
+                hud.banner.color = t.button;
+                EditorUtility.SetDirty(hud.banner);
+            }
+        }
+
+        CopyRaycaster(raycasterSource, ctl.panel);   // so the X can be clicked with the controller ray
+        Closable(ctl.gameObject, t, ctl, brt);
+        EditorUtility.SetDirty(root); EditorUtility.SetDirty(back); EditorUtility.SetDirty(title);
+    }
 
     internal static void Fit(GameObject host, RectTransform panel, TMP_Text text, float min, float max, float size)
     {

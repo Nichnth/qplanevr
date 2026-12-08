@@ -16,8 +16,8 @@ public class VirtualRadioPanel : MonoBehaviour
         "A (hold): switch SA  ARM / DISARM\n" +
         "Y / X: switch SB up / down\n" +
         "Left grip: tap = switch SD, hold = QRTL (go home)\n" +
-        "B: how-to panel (SE)     Right stick click: recentre\n" +
-        "Right grip: FPV panel     Left menu: move FPV panel";
+        "A: flight panel     B: FPV panel     Left menu: move FPV panel\n" +
+        "Right stick click: hide/show radio and debug panels     Right grip: recentre";
 
     void Update()
     {

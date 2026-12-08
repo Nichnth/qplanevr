@@ -37,6 +37,14 @@ public class HowToToggle : MonoBehaviour
 
     void OnTouch(InputAction.CallbackContext c) { panel.Toggle(); }
 
+    // HandPanelButtons gives B to the FPV panel; the guide panel keeps the H key and the radio switches.
+    public void DisableTouchButton()
+    {
+        if (touch == null) return;
+        touch.performed -= OnTouch;
+        touch.Disable();
+    }
+
     void Update()
     {
         if (Keyboard.current != null)

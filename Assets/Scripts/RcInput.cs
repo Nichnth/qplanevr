@@ -74,6 +74,11 @@ public class RcInput : MonoBehaviour
     public int SC { get; private set; }           // 0 up, 1 middle, 2 down (spare, not sent)
     public bool SD { get; private set; }          // false = up ("fly"), true = down ("recover")
     public float Throttle01 { get; private set; }
+    public float Roll { get; private set; }         // aileron stick, -1 left .. +1 right
+    public float Pitch { get; private set; }        // elevator stick, same sense as RC channel 2 (+1 = high PWM)
+    public float Yaw { get; private set; }          // rudder stick, -1 left .. +1 right
+    // Set by the starting guide: the rudder goes to SITL centred, so the arming practice cannot arm the aircraft.
+    public static bool CentreYawForGuide;
     public string DeviceName { get; private set; } = "";
     public string Status { get; private set; } = "RADIO: not found";
 
@@ -214,14 +219,15 @@ public class RcInput : MonoBehaviour
         Connected = true;
 
         // Sticks: ArduPilot order 1 roll, 2 pitch, 3 throttle, 4 yaw.
-        pwm[0] = P(Stick(channels[Ail]));
-        pwm[1] = P(Stick(channels[Ele]));
+        Roll = Stick(channels[Ail]); Pitch = Stick(channels[Ele]); Yaw = Stick(channels[Rud]);
+        pwm[0] = P(Roll);
+        pwm[1] = P(Pitch);
         Channel t = channels[Thr];
         float span = t.max - t.min;
         Throttle01 = span > 0.05f ? Mathf.Clamp01((t.raw - t.min) / span) : 0f;
         if (t.reversed) Throttle01 = 1f - Throttle01;
         pwm[2] = (ushort)Mathf.RoundToInt(1000f + 1000f * Throttle01);
-        pwm[3] = P(Stick(channels[Rud]));
+        pwm[3] = CentreYawForGuide ? (ushort)1500 : P(Yaw);
         pwm[4] = 65535; pwm[5] = 65535;           // channels 5 and 6: leave alone
 
         // Switches.

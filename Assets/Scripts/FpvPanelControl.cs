@@ -4,7 +4,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 
-public class FpvPanelControl : MonoBehaviour
+// Implements IClosable so the panel theme's close X (ClosablePanel on this object) hides and reopens the panel like the grip does.
+public class FpvPanelControl : MonoBehaviour, IClosable
 {
     public GameObject panel;
     public Transform head;
@@ -51,6 +52,10 @@ public class FpvPanelControl : MonoBehaviour
     void OnMove(InputAction.CallbackContext c) { CyclePosition(); }
 
     public void Toggle() { panel.SetActive(!panel.activeSelf); }
+
+    public bool IsOpen { get { return panel != null && panel.activeSelf; } }
+    public void Close() { panel.SetActive(false); }
+    public void Reopen() { panel.SetActive(true); }
 
     public void CyclePosition()
     {
