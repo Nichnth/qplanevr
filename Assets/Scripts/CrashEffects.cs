@@ -45,6 +45,7 @@ public class CrashEffects : MonoBehaviour
 
     public bool Crashed { get; private set; }
     public string LastCause { get; private set; } = "";
+    public event Action<string> CrashHappened;   // cause; CrashRecovery fails the run and brings the aircraft back to the pad
 
     readonly List<GameObject> pieces = new List<GameObject>();
     readonly List<Renderer> hidden = new List<Renderer>();
@@ -141,6 +142,7 @@ public class CrashEffects : MonoBehaviour
         if (obstacle && bridge != null && view != null && view.Current.armed)
             bridge.SendCommand(MavCodec.CmdComponentArmDisarm, 0f, 21196f);   // 21196 = force, also in flight
         if (impactClip != null) audioSrc.PlayOneShot(impactClip, impactVolume);
+        if (CrashHappened != null) CrashHappened(cause);
         Debug.Log("CrashEffects: " + cause + " at " + v.magnitude.ToString("F1") + " m/s, " + pieces.Count + " pieces");
     }
 

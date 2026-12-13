@@ -10,6 +10,8 @@ public class HowToPanel : MonoBehaviour, IClosable
     public Transform aircraft;        // rendered aircraft (Phase 4 follower object)
     public GameObject panel;          // the full panel, a child of this canvas
     public Transform banner;          // a separate small world-space canvas
+    public bool autoOpen;             // off: steps show on the 3D radio (RadioCues); this panel opens only by hand (H)
+    public bool showBanner;           // off: the step banner below the view is hidden (the radio arrows show the step instead)
     public TMP_Text titleText, bodyText, bannerText;
     public DebriefPanel debrief;      // optional: at the end of a level the debrief shows the result, so this panel stays closed
     public RectTransform[] avoid;     // boards this panel must not cover (the menu board); the open debrief is added
@@ -46,6 +48,7 @@ public class HowToPanel : MonoBehaviour, IClosable
         lastReason = reason;
         manual = false;
         if (reason == HowToReason.Result && debrief != null) { Close(); return; }
+        if (!autoOpen) return;
         Open();
     }
 
@@ -70,7 +73,8 @@ public class HowToPanel : MonoBehaviour, IClosable
             flyingOpenTime += Time.unscaledDeltaTime;
             if (flyingOpenTime > autoCloseSeconds) Close();
         }
-        if (bannerText != null && Time.unscaledTime >= nextBanner)
+        if (banner != null && banner.gameObject.activeSelf != showBanner) banner.gameObject.SetActive(showBanner);
+        if (showBanner && bannerText != null && Time.unscaledTime >= nextBanner)
         {
             nextBanner = Time.unscaledTime + 0.2f;     // 5 Hz text update, not every frame
             string b;
@@ -125,7 +129,7 @@ public class HowToPanel : MonoBehaviour, IClosable
         Vector3 target = head.position + Dir(side * sideDeg, downDeg) * distance;
         transform.position = Vector3.Lerp(transform.position, target, k);
         transform.rotation = Quaternion.LookRotation(transform.position - head.position, Vector3.up);
-        if (banner != null)
+        if (banner != null && showBanner)
         {
             Vector3 bt = head.position + Dir(0f, bannerDownDeg) * bannerDistance;
             banner.position = Vector3.Lerp(banner.position, bt, k);

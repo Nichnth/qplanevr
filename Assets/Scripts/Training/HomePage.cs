@@ -8,7 +8,7 @@ using UnityEngine.UI;
 // board normally is. Three pages on one panel:
 //  - Main: the QPLANEVR logo, a short line of text, and Free flight / Level mode / Starting guide / Exit game.
 //  - Level mode: the five levels (locked ones say which level to pass first) and Back.
-//  - Starting guide (StartingGuide): hands-on slides for the radio controls, then a first flight step by step.
+//  - Starting guide (StartingGuide): 13 slides: the aircraft, its flight modes, then hands-on radio practice.
 // While the home page is open the menu board is hidden. "Free flight" closes the home page and shows the board.
 // The board (and each level scene's board) has a Home button that comes back here.
 // Built by Tools > UI > Build home page. Level scenes are copies of Game.unity, so there it switches itself off.
@@ -45,7 +45,7 @@ public class HomePage : MonoBehaviour
         if (session != null && session.level != 0) return;
         if (levelButtonTemplate != null)
         {
-            for (int i = 1; i <= LevelSession.LevelCount; i++)
+            for (int i = 1; i <= LevelSession.TotalLevels; i++)
             {
                 int lvl = i;
                 Button b = Instantiate(levelButtonTemplate, levelList);
@@ -127,7 +127,8 @@ public class HomePage : MonoBehaviour
             bool open = session == null || session.Unlocked(lvl);
             levelButtons[i].interactable = open;
             levelButtons[i].GetComponentInChildren<TMP_Text>().text = Title(lvl) +
-                (LevelSession.Passed(lvl) ? "  (passed)" : open ? "" : "  (pass level " + (lvl - 1) + " first)");
+                (lvl == LevelSession.MissionLevel ? "  (pre-test / post-test)" :
+                 LevelSession.Passed(lvl) ? "  (passed)" : open ? "" : "  (pass level " + (lvl - 1) + " first)");
         }
     }
 }

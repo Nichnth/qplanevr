@@ -14,6 +14,7 @@ public class FpvHud : MonoBehaviour
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
     static readonly Color ArmedColor = new Color(1f, 0.45f, 0.2f), SafeColor = new Color(0.6f, 1f, 0.6f);
     float next;
+    bool sized;
     bool haveFirst; int firstLatE7, firstLonE7;
 
     public static string ModeName(uint m)
@@ -49,9 +50,17 @@ public class FpvHud : MonoBehaviour
 
         MavState s = bridge.GetState();
         MavStats st = bridge.GetStats();
+        if (!sized && bottomText != null)
+        {
+            // the bottom band now holds three lines (flight data and the radio); shrink to fit, never grow
+            sized = true;
+            bottomText.enableAutoSizing = true;
+            bottomText.fontSizeMax = bottomText.fontSize;
+            bottomText.fontSizeMin = bottomText.fontSize * 0.5f;
+        }
         bool link = s.hasHeartbeat && MavLinkBridge.Now - st.lastFrameTime < linkTimeoutSeconds;
-        banner.text = link ? "" : "NO LINK";
-        if (!s.hasHeartbeat) { modeText.text = "--"; armText.text = ""; batteryText.text = ""; bottomText.text = ""; return; }
+        banner.text = link ? "" : st.ok == 0 ? "NO LINK\n<size=50%>Is SITL running?</size>" : "NO LINK";
+        if (!s.hasHeartbeat) { modeText.text = "--"; armText.text = ""; batteryText.text = ""; bottomText.text = RadioLine(); return; }
 
         modeText.text = ModeName(s.customMode);
         armText.text = s.Armed ? "ARMED" : "DISARMED";
@@ -76,6 +85,34 @@ public class FpvHud : MonoBehaviour
         }
         bottomText.text =
             "ALT " + alt + "m  VS " + s.climb.ToString("+0.0;-0.0", Inv) + "  HDG " + ((s.heading % 360 + 360) % 360).ToString("000", Inv) + "\n" +
-            "AS " + s.airspeed.ToString("0.0", Inv) + "  GS " + s.groundspeed.ToString("0.0", Inv) + " m/s  HOME " + home;
+            "AS " + s.airspeed.ToString("0.0", Inv) + "  GS " + s.groundspeed.ToString("0.0", Inv) + " m/s  HOME " + home + "\n" +
+            RadioLine();
+    }
+
+    // Radio input: throttle, the other sticks (-100..100) and the mode switches. RadioMaster when connected, else Touch.
+    static string RadioLine()
+    {
+        RcInput rc = RcInput.Current;
+        if (rc != null && rc.Calibrating) return "RADIO: calibrating";
+        if (rc == null || !rc.Connected)
+        {
+            VirtualRadio v = FindVirtual();
+            if (v == null || !v.isActiveAndEnabled) return "RADIO: not found";
+            return "THR " + Mathf.RoundToInt(v.Throttle01 * 100f) + "%  Y " + Pwm(v.Pwm(3)) + " P " + Pwm(v.Pwm(1)) +
+                   " R " + Pwm(v.Pwm(0)) + "  SB " + SbName[Mathf.Clamp(v.SB, 0, 2)] + "  SD " + (v.SD ? "dn" : "up") + " Touch";
+        }
+        return "THR " + Mathf.RoundToInt(rc.Throttle01 * 100f) + "%  Y " + Pct(rc.Yaw) + " P " + Pct(rc.Pitch) +
+               " R " + Pct(rc.Roll) + "  SB " + SbName[Mathf.Clamp(rc.SB, 0, 2)] + "  SD " + (rc.SD ? "dn" : "up");
+    }
+
+    static readonly string[] SbName = { "up", "mid", "dn" };
+    static string Pwm(ushort p) { return Pct((p - 1500) / 500f); }
+    static string Pct(float v) { return Mathf.RoundToInt(v * 100f).ToString("+0;-0;0", Inv); }
+
+    static VirtualRadio virt; static float nextVirt;
+    static VirtualRadio FindVirtual()
+    {
+        if (virt == null && Time.unscaledTime >= nextVirt) { nextVirt = Time.unscaledTime + 2f; virt = FindFirstObjectByType<VirtualRadio>(); }
+        return virt;
     }
 }

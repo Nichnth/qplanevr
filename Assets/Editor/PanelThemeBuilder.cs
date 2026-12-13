@@ -41,6 +41,24 @@ public static class PanelThemeBuilder
         TrainingLevelsBuilder.BuildScenes();
     }
 
+    // Tools > UI > Style FPV panel: only the FPV panel (panel background, title, close X, dark HUD bands), then the
+    // level scenes are rebuilt. The other panels are left as they are.
+    [MenuItem("Tools/UI/Style FPV panel (free flight and level scenes)")]
+    static void FpvMenu()
+    {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        UiTheme t = LoadOrCreateTheme();
+        if (t.panelSprite == null) { Debug.LogError("Run Tools > UI > Apply panel theme first (no panel sprite yet)."); return; }
+        EditorSceneManager.OpenScene(GameScene, OpenSceneMode.Single);
+        var menu = Find<MainMenu>();
+        if (menu == null) { Debug.LogError("Game.unity needs MenuCanvas (MainMenu)."); return; }
+        StyleFpv(t, menu.gameObject, t.Px(t.paddingPx), t.Px(t.titleSizePx) * 1.5f, 64f + 14f);
+        EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+        EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene());
+        Debug.Log("FPV panel styled in Game.unity. Rebuilding the level scenes...");
+        TrainingLevelsBuilder.BuildScenes();
+    }
+
     static string Name(Object o) { return o != null ? o.name : "(not set, current font kept)"; }
 
     // ---------------------------------------------------------------- assets
@@ -297,6 +315,16 @@ public static class PanelThemeBuilder
             bi.sprite = null; bi.color = new Color(0f, 0f, 0f, 0.45f);
             EditorUtility.SetDirty(bi);
         }
+        // Horizon instrument: blue sky over brown ground (both were the same cyan placeholder).
+        Transform horizon = root.Find("Horizon");
+        if (horizon != null)
+            foreach (Image hi in horizon.GetComponentsInChildren<Image>(true))
+            {
+                if (hi.name == "Sky") hi.color = new Color32(74, 144, 200, 230);
+                else if (hi.name == "Ground") hi.color = new Color32(138, 90, 51, 230);
+                else continue;
+                EditorUtility.SetDirty(hi);
+            }
         var hud = ctl.panel.GetComponent<FpvHud>();
         if (hud != null)
         {

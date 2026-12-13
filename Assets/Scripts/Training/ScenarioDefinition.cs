@@ -96,7 +96,7 @@ public class ScoreItem
 public class ScenarioDefinition : ScriptableObject
 {
     public string id = "S0";
-    public int level;                        // 1..5; 0 = not a numbered level
+    public int level;                        // 1..5, 6 = the mission (pre-test / post-test); 0 = not a numbered level
     public string title = "";
     [TextArea(3, 8)] public string briefing = "";
     public bool helpEnabled = true;          // false for the evaluation mission: no automatic help

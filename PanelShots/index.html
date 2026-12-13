@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QPlaneVR panel review</title>
+<meta name="claude:search" content="A contact sheet of every in-game panel of a VR quadplane trainer, captured from Unity: home page, starting guide, free flight panels, and for each of five levels the how-to panel, banner and menu board at every step, results and debrief. Pick a scene tab, scroll the steps, click an image to enlarge it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Saira+Condensed:ital,wght@1,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a production review board, matter-of-fact, the game's own dark UI.
+   IDEA: a contact sheet pinned in a cockpit briefing room, one row per step.
+   PICTURE: the screenshots themselves, large, in rows by step.
+   COLOUR and TYPE: game charcoal #181a1e / panel #333435, accent red #ED525A; Saira italic headings echo the Thuast title font, Inter body.
+   LAYOUT: sticky scene tabs, then step rows: label column + panels side by side. */
+:root{color-scheme:dark;--bg:#181a1e;--panel:#25272b;--line:#3a3c40;--ink:#eceff1;--mute:#a2a7ad;--red:#ED525A}
+:root[data-theme=light]{color-scheme:light;--bg:#eef0f2;--panel:#fff;--line:#d5d8dc;--ink:#15171a;--mute:#5d636a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Saira Condensed",Inter,sans-serif;font-style:italic;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px)}h1 b{color:var(--red)}
+h2{font-size:30px;margin:0 0 4px}
+header{padding:28px max(5vw,16px) 12px}
+header p{margin:8px 0 0;color:var(--mute);max-width:70ch}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px)}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:10px 16px;border-radius:8px;border:1px solid var(--line);font-weight:500;min-height:44px}
+nav a[aria-current=true]{background:var(--red);border-color:var(--red);color:#fff}
+nav a:focus-visible,figure button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+main{padding:20px max(5vw,16px) 60px;max-width:1500px}
+.lead{color:var(--mute);margin:0 0 20px}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:18px 0;border-top:1px solid var(--line)}
+.row>h3{margin:0;font-size:15px;font-weight:600}
+.row>h3 small{display:block;color:var(--mute);font-weight:400}
+.shots{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;flex:0 1 auto}
+figure button{all:unset;cursor:zoom-in;display:block}
+figure img{display:block;height:260px;width:auto;max-width:100%;object-fit:contain;border-radius:6px}
+figure.wide img{height:300px}
+figure.thin img{height:110px}
+figcaption{font-size:13px;color:var(--mute);margin-top:6px}
+dialog{border:0;padding:0;background:transparent;max-width:96vw;max-height:94vh}
+dialog::backdrop{background:rgba(0,0,0,.85)}
+dialog img{max-width:96vw;max-height:88vh;display:block;border-radius:8px}
+dialog p{color:#fff;margin:8px 0 0;font-size:14px}
+@media(max-width:700px){.row{grid-template-columns:1fr}figure img{height:auto;width:100%}figure.thin img{height:auto}}
+@media(prefers-reduced-motion:no-preference){figure{transition:border-color .15s}figure:hover{border-color:var(--red)}}
+</style>
+</head>
+<body>
+<header>
+<h1>QPLANE<b>VR</b> panel review</h1>
+<p>Every panel in the game, captured straight on from Unity Play mode without the simulator connected. Levels show what each panel says at the start, at every step (with its help text), at the end, and the debrief. Scores and replays are example values; live flight numbers read zero.</p>
+</header>
+<nav id="tabs"></nav>
+<main id="view"></main>
+<dialog id="big"><img alt=""><p></p></dialog>
+<script>
+{
+const files=["0_FreeFlight/01_Home.png","0_FreeFlight/02_LevelMode.png","0_FreeFlight/03_Guide_01.png","0_FreeFlight/04_Guide_02.png","0_FreeFlight/05_Guide_03.png","0_FreeFlight/06_Guide_04.png","0_FreeFlight/07_Guide_05.png","0_FreeFlight/08_Guide_06.png","0_FreeFlight/09_Guide_07.png","0_FreeFlight/10_Guide_08.png","0_FreeFlight/11_Guide_09.png","0_FreeFlight/12_Guide_10.png","0_FreeFlight/13_Guide_11.png","0_FreeFlight/14_Guide_12.png","0_FreeFlight/15_Guide_13.png","0_FreeFlight/16_Guide_14.png","0_FreeFlight/17_Guide_15.png","0_FreeFlight/18_Menu.png","0_FreeFlight/19_FPV.png","0_FreeFlight/20_Radio.png","0_FreeFlight/21_Debug.png","0_FreeFlight/22_Banner.png","Level1/01_Menu_Waiting.png","Level1/02_Start_HowTo.png","Level1/03_Start_Banner.png","Level1/04_Start_Menu.png","Level1/05_Step01_HowTo.png","Level1/06_Step01_Banner.png","Level1/07_Step01_Menu.png","Level1/08_Step01_Help.png","Level1/09_Step02_HowTo.png","Level1/10_Step02_Banner.png","Level1/11_Step02_Menu.png","Level1/12_Step02_Help.png","Level1/13_Step03_HowTo.png","Level1/14_Step03_Banner.png","Level1/15_Step03_Menu.png","Level1/16_Step03_Help.png","Level1/17_Step04_HowTo.png","Level1/18_Step04_Banner.png","Level1/19_Step04_Menu.png","Level1/20_Step04_Help.png","Level1/21_Step05_HowTo.png","Level1/22_Step05_Banner.png","Level1/23_Step05_Menu.png","Level1/24_Step05_Help.png","Level1/25_Result_Passed_HowTo.png","Level1/26_Result_Passed_Banner.png","Level1/27_Result_Passed_Menu.png","Level1/28_Debrief_Passed.png","Level1/29_Result_Failed_Example_HowTo.png","Level1/30_Result_Failed_Example_Menu.png","Level1/31_Debrief_Failed_Example.png","Level2/01_Menu_Waiting.png","Level2/02_Start_HowTo.png","Level2/03_Start_Banner.png","Level2/04_Start_Menu.png","Level2/05_Step01_HowTo.png","Level2/06_Step01_Banner.png","Level2/07_Step01_Menu.png","Level2/08_Step01_Help.png","Level2/09_Step02_HowTo.png","Level2/10_Step02_Banner.png","Level2/11_Step02_Menu.png","Level2/12_Step02_Help.png","Level2/13_Step03_HowTo.png","Level2/14_Step03_Banner.png","Level2/15_Step03_Menu.png","Level2/16_Step03_Help.png","Level2/17_Step04_HowTo.png","Level2/18_Step04_Banner.png","Level2/19_Step04_Menu.png","Level2/20_Step04_Help.png","Level2/21_Step05_HowTo.png","Level2/22_Step05_Banner.png","Level2/23_Step05_Menu.png","Level2/24_Step05_Help.png","Level2/25_Step06_HowTo.png","Level2/26_Step06_Banner.png","Level2/27_Step06_Menu.png","Level2/28_Step06_Help.png","Level2/29_Step07_HowTo.png","Level2/30_Step07_Banner.png","Level2/31_Step07_Menu.png","Level2/32_Step07_Help.png","Level2/33_Step08_HowTo.png","Level2/34_Step08_Banner.png","Level2/35_Step08_Menu.png","Level2/36_Step08_Help.png","Level2/37_Step09_HowTo.png","Level2/38_Step09_Banner.png","Level2/39_Step09_Menu.png","Level2/40_Step09_Help.png","Level2/41_Result_Passed_HowTo.png","Level2/42_Result_Passed_Banner.png","Level2/43_Result_Passed_Menu.png","Level2/44_Debrief_Passed.png","Level2/45_Result_Failed_Example_HowTo.png","Level2/46_Result_Failed_Example_Menu.png","Level2/47_Debrief_Failed_Example.png","Level3/01_Menu_Waiting.png","Level3/02_Start_HowTo.png","Level3/03_Start_Banner.png","Level3/04_Start_Menu.png","Level3/05_Step01_HowTo.png","Level3/06_Step01_Banner.png","Level3/07_Step01_Menu.png","Level3/08_Step01_Help.png","Level3/09_Step02_HowTo.png","Level3/10_Step02_Banner.png","Level3/11_Step02_Menu.png","Level3/12_Step02_Help.png","Level3/13_Step03_HowTo.png","Level3/14_Step03_Banner.png","Level3/15_Step03_Menu.png","Level3/16_Step03_Help.png","Level3/17_Step04_HowTo.png","Level3/18_Step04_Banner.png","Level3/19_Step04_Menu.png","Level3/20_Step04_Help.png","Level3/21_Step05_HowTo.png","Level3/22_Step05_Banner.png","Level3/23_Step05_Menu.png","Level3/24_Step05_Help.png","Level3/25_Step06_HowTo.png","Level3/26_Step06_Banner.png","Level3/27_Step06_Menu.png","Level3/28_Step06_Help.png","Level3/29_Step07_HowTo.png","Level3/30_Step07_Banner.png","Level3/31_Step07_Menu.png","Level3/32_Step07_Help.png","Level3/33_Step08_HowTo.png","Level3/34_Step08_Banner.png","Level3/35_Step08_Menu.png","Level3/36_Step08_Help.png","Level3/37_Step09_HowTo.png","Level3/38_Step09_Banner.png","Level3/39_Step09_Menu.png","Level3/40_Step09_Help.png","Level3/41_Step10_HowTo.png","Level3/42_Step10_Banner.png","Level3/43_Step10_Menu.png","Level3/44_Step10_Help.png","Level3/45_Result_Passed_HowTo.png","Level3/46_Result_Passed_Banner.png","Level3/47_Result_Passed_Menu.png","Level3/48_Debrief_Passed.png","Level3/49_Result_Failed_Example_HowTo.png","Level3/50_Result_Failed_Example_Menu.png","Level3/51_Debrief_Failed_Example.png","Level4/01_Menu_Waiting.png","Level4/02_Start_HowTo.png","Level4/03_Start_Banner.png","Level4/04_Start_Menu.png","Level4/05_Step01_HowTo.png","Level4/06_Step01_Banner.png","Level4/07_Step01_Menu.png","Level4/08_Step01_Help.png","Level4/09_Step02_HowTo.png","Level4/10_Step02_Banner.png","Level4/11_Step02_Menu.png","Level4/12_Step02_Help.png","Level4/13_Step03_HowTo.png","Level4/14_Step03_Banner.png","Level4/15_Step03_Menu.png","Level4/16_Step03_Help.png","Level4/17_Step04_HowTo.png","Level4/18_Step04_Banner.png","Level4/19_Step04_Menu.png","Level4/20_Step04_Help.png","Level4/21_Step05_HowTo.png","Level4/22_Step05_Banner.png","Level4/23_Step05_Menu.png","Level4/24_Step05_Help.png","Level4/25_Step06_HowTo.png","Level4/26_Step06_Banner.png","Level4/27_Step06_Menu.png","Level4/28_Step06_Help.png","Level4/29_Step07_HowTo.png","Level4/30_Step07_Banner.png","Level4/31_Step07_Menu.png","Level4/32_Step07_Help.png","Level4/33_Step08_HowTo.png","Level4/34_Step08_Banner.png","Level4/35_Step08_Menu.png","Level4/36_Step08_Help.png","Level4/37_Step09_HowTo.png","Level4/38_Step09_Banner.png","Level4/39_Step09_Menu.png","Level4/40_Step09_Help.png","Level4/41_Step10_HowTo.png","Level4/42_Step10_Banner.png","Level4/43_Step10_Menu.png","Level4/44_Step10_Help.png","Level4/45_Result_Passed_HowTo.png","Level4/46_Result_Passed_Banner.png","Level4/47_Result_Passed_Menu.png","Level4/48_Debrief_Passed.png","Level4/49_Result_Failed_Example_HowTo.png","Level4/50_Result_Failed_Example_Menu.png","Level4/51_Debrief_Failed_Example.png","Level5/01_Menu_Waiting.png","Level5/02_Start_HowTo.png","Level5/03_Start_Banner.png","Level5/04_Start_Menu.png","Level5/05_Step01_HowTo.png","Level5/06_Step01_Banner.png","Level5/07_Step01_Menu.png","Level5/08_Step01_Help.png","Level5/09_Step02_HowTo.png","Level5/10_Step02_Banner.png","Level5/11_Step02_Menu.png","Level5/12_Step02_Help.png","Level5/13_Step03_HowTo.png","Level5/14_Step03_Banner.png","Level5/15_Step03_Menu.png","Level5/16_Step03_Help.png","Level5/17_Step04_HowTo.png","Level5/18_Step04_Banner.png","Level5/19_Step04_Menu.png","Level5/20_Step04_Help.png","Level5/21_Step05_HowTo.png","Level5/22_Step05_Banner.png","Level5/23_Step05_Menu.png","Level5/24_Step05_Help.png","Level5/25_Step06_HowTo.png","Level5/26_Step06_Banner.png","Level5/27_Step06_Menu.png","Level5/28_Step06_Help.png","Level5/29_Step07_HowTo.png","Level5/30_Step07_Banner.png","Level5/31_Step07_Menu.png","Level5/32_Step07_Help.png","Level5/33_Step08_HowTo.png","Level5/34_Step08_Banner.png","Level5/35_Step08_Menu.png","Level5/36_Step08_Help.png","Level5/37_Step09_HowTo.png","Level5/38_Step09_Banner.png","Level5/39_Step09_Menu.png","Level5/40_Step09_Help.png","Level5/41_Step10_HowTo.png","Level5/42_Step10_Banner.png","Level5/43_Step10_Menu.png","Level5/44_Step10_Help.png","Level5/45_Step11_HowTo.png","Level5/46_Step11_Banner.png","Level5/47_Step11_Menu.png","Level5/48_Step11_Help.png","Level5/49_Step12_HowTo.png","Level5/50_Step12_Banner.png","Level5/51_Step12_Menu.png","Level5/52_Step12_Help.png","Level5/53_Result_Passed_HowTo.png","Level5/54_Result_Passed_Banner.png","Level5/55_Result_Passed_Menu.png","Level5/56_Debrief_Passed.png","Level5/57_Result_Failed_Example_HowTo.png","Level5/58_Result_Failed_Example_Menu.png","Level5/59_Debrief_Failed_Example.png"];
+const scenes=[
+  {id:"free-flight",dir:"0_FreeFlight",name:"Free flight",title:"Free flight and home"},
+  {id:"level-1",dir:"Level1",name:"Level 1",title:"Level 1: VTOL take-off"},
+  {id:"level-2",dir:"Level2",name:"Level 2",title:"Level 2: Hover and hover manoeuvres"},
+  {id:"level-3",dir:"Level3",name:"Level 3",title:"Level 3: Transition to fixed-wing flight"},
+  {id:"level-4",dir:"Level4",name:"Level 4",title:"Level 4: Back-transition and VTOL landing"},
+  {id:"level-5",dir:"Level5",name:"Level 5",title:"Level 5: Complete flight"}];
+const panelName={HowTo:"How-to panel",Banner:"Banner",Menu:"Menu board",Help:"How-to: help after a while",Passed:"",Failed:""};
+const nice=s=>s.replace(/_/g," ").replace(/^Guide (\d+)$/,(m,n)=>"Guide slide "+(+n));
+function group(sc){
+  const list=files.filter(f=>f.startsWith(sc.dir+"/")).map(f=>({f,n:f.split("/")[1].replace(/^\d+_/,"").replace(".png","")}));
+  const rows=[],by={};
+  const add=(key,label,sub,item,cap)=>{if(!by[key]){by[key]={label,sub,items:[]};rows.push(by[key])}by[key].items.push({...item,cap})};
+  for(const it of list){
+    let m;
+    if(sc.dir==="0_FreeFlight"){
+      if(m=it.n.match(/^Guide_(\d+)$/)) add("guide","Starting guide","15 slides",it,"Slide "+(+m[1]));
+      else if(it.n==="Home"||it.n==="LevelMode") add("home","Home page","",it,it.n==="Home"?"Main page":"Level mode");
+      else add("ff","Free flight","panels",it,{Menu:"Menu board",FPV:"FPV panel",Radio:"Radio panel",Debug:"Debug panel",Banner:"Banner"}[it.n]||nice(it.n));
+    } else if(m=it.n.match(/^Step(\d+)_(\w+)$/)) add("s"+m[1],"Step "+(+m[1]),"",it,panelName[m[2]]||m[2]);
+    else if(m=it.n.match(/^Start_(\w+)$/)) add("start","Start","preparing the aircraft",it,panelName[m[1]]);
+    else if(it.n==="Menu_Waiting") add("wait","Waiting","before SITL connects",it,"Menu board");
+    else if(m=it.n.match(/^Result_Passed_(\w+)$/)) add("pass","Passed","result",it,panelName[m[1]]);
+    else if(m=it.n.match(/^Result_Failed_Example_(\w+)$/)) add("fail","Not passed","example: crash",it,panelName[m[1]]);
+    else if(it.n==="Debrief_Passed") add("pass","Passed","result",it,"Debrief (example score)");
+    else if(it.n==="Debrief_Failed_Example") add("fail","Not passed","example: crash",it,"Debrief (example score)");
+    else add(it.n,nice(it.n),"",it,nice(it.n));
+  }
+  return rows;
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tabs=document.getElementById("tabs"),view=document.getElementById("view"),big=document.getElementById("big");
+tabs.innerHTML=scenes.map(s=>`<a href="#${s.id}" data-id="${s.id}">${esc(s.name)}</a>`).join("");
+function show(){
+  const id=location.hash.slice(1),sc=scenes.find(s=>s.id===id)||scenes[0];
+  for(const a of tabs.children) a.setAttribute("aria-current",a.dataset.id===sc.id);
+  const rows=group(sc),count=rows.reduce((n,r)=>n+r.items.length,0);
+  view.innerHTML=`<h2>${esc(sc.title)}</h2><p class="lead">${count} screenshots</p>`+rows.map(r=>
+    `<section class="row"><h3>${esc(r.label)}${r.sub?`<small>${esc(r.sub)}</small>`:""}</h3><div class="shots">`+
+    r.items.map(i=>{const cls=/Banner/.test(i.n)?"thin":/^Guide|Home|LevelMode/.test(i.n)?"wide":"";
+      return `<figure class="${cls}"><button data-src="${esc(i.f)}" data-cap="${esc(r.label+" — "+i.cap)}"><img loading="lazy" src="${esc(i.f)}" alt="${esc(r.label+": "+i.cap)}"></button><figcaption>${esc(i.cap)}</figcaption></figure>`}).join("")+
+    `</div></section>`).join("");
+  window.scrollTo(0,0);
+}
+view.addEventListener("click",e=>{const b=e.target.closest("button[data-src]");if(!b)return;
+  big.querySelector("img").src=b.dataset.src;big.querySelector("p").textContent=b.dataset.cap;big.showModal()});
+big.addEventListener("click",()=>big.close());
+document.addEventListener("keydown",e=>{if(big.open)return;const i=scenes.findIndex(s=>"#"+s.id===location.hash);
+  if(e.key==="ArrowRight"&&i<scenes.length-1)location.hash=scenes[Math.max(i,0)+1].id;
+  if(e.key==="ArrowLeft"&&i>0)location.hash=scenes[i-1].id});
+addEventListener("hashchange",show);show();
+}
+</script>
+</body>
+</html>

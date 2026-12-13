@@ -4,7 +4,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-// Tools > Training: builds the five training levels of the report (chapter 3.4).
+// Tools > Training: builds the five training levels of the report (chapter 3.4) and the mission (pre-test and post-test).
 //  - Write level definitions: fills Assets/Scenarios/S1..S5 with the steps, limits and score rubric of
 //    Tables 3.4 to 3.11. Overwrites hand edits in those five assets.
 //  - Build level scenes: adds the level components to the free-flight scene (Game.unity), then copies it to
@@ -23,14 +23,17 @@ public static class TrainingLevelsBuilder
     static void BuildAll()
     {
         if (!EditorUtility.DisplayDialog("Build training levels",
-            "This overwrites S1 to S5 in Assets/Scenarios, adds the level components to Game.unity and (re)creates " +
-            "Assets/Scenes/Levels/Level1 to Level5. Commit to Git first.", "Build", "Cancel")) return;
+            "This overwrites S1 to S6 in Assets/Scenarios, adds the level components to Game.unity and (re)creates " +
+            "Assets/Scenes/Levels/Level1 to Level5 and Mission. Commit to Git first.", "Build", "Cancel")) return;
         WriteDefinitions();
         BuildScenes();
     }
 
-    [MenuItem("Tools/Training/Write level definitions (S1 to S5)")]
+    [MenuItem("Tools/Training/Write level definitions (S1 to S6)")]
     static void WriteDefinitionsMenu() { WriteDefinitions(); }
+
+    [MenuItem("Tools/Training/Write mission definition (S6 only)")]
+    static void WriteMissionMenu() { WriteMission(); AssetDatabase.SaveAssets(); Debug.Log("Mission written to " + ScenarioFolder + "/S6.asset."); }
 
     [MenuItem("Tools/Training/Build level scenes")]
     static void BuildScenesMenu() { BuildScenes(); }
@@ -40,11 +43,11 @@ public static class TrainingLevelsBuilder
     internal static void BuildScenes()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-        var defs = new ScenarioDefinition[LevelSession.LevelCount];
+        var defs = new ScenarioDefinition[LevelSession.TotalLevels];
         for (int i = 0; i < defs.Length; i++)
         {
             defs[i] = AssetDatabase.LoadAssetAtPath<ScenarioDefinition>(ScenarioFolder + "/S" + (i + 1) + ".asset");
-            if (defs[i] == null) { Debug.LogError("Missing " + ScenarioFolder + "/S" + (i + 1) + ".asset. Run Write level definitions first."); return; }
+            if (defs[i] == null) { Debug.LogError("Missing " + ScenarioFolder + "/S" + (i + 1) + ".asset. Run Write level definitions first (S6 is the mission)."); return; }
         }
 
         // 1. The free-flight scene gets the level components; the levels are copies of it.
@@ -55,7 +58,7 @@ public static class TrainingLevelsBuilder
         // 2. One copy per level.
         if (!AssetDatabase.IsValidFolder(LevelFolder)) AssetDatabase.CreateFolder("Assets/Scenes", "Levels");
         var paths = new List<string> { GameScene };
-        for (int lvl = 1; lvl <= LevelSession.LevelCount; lvl++)
+        for (int lvl = 1; lvl <= LevelSession.TotalLevels; lvl++)
         {
             string path = LevelFolder + "/" + LevelSession.SceneName(lvl) + ".unity";
             if (File.Exists(path))
@@ -79,7 +82,7 @@ public static class TrainingLevelsBuilder
         EditorBuildSettings.scenes = list.ToArray();
 
         EditorSceneManager.OpenScene(GameScene, OpenSceneMode.Single);
-        Debug.Log("Training levels built: Game.unity (free flight) and " + LevelFolder + "/Level1..5.unity. Scene list updated.");
+        Debug.Log("Training levels built: Game.unity (free flight) and " + LevelFolder + "/Level1..5.unity and Mission.unity. Scene list updated.");
     }
 
     static T Find<T>() where T : Object { return Object.FindFirstObjectByType<T>(FindObjectsInactive.Include); }
@@ -376,42 +379,67 @@ public static class TrainingLevelsBuilder
             "Level 5. Goal: one complete quadplane flight with every phase scored and no automatic landing: take off to 10 m, " +
             "hover in QHOVER, climb to 30 m, transition in FBWA, fly through Gate A and the approach gate, back-transition, " +
             "hover above the pad and land on it. Time limit 12 minutes." + Recovery,
-            new[] { QLOITER, QHOVER, FBWA, QRTL }, 120f, 450f, 720f,
-            new[]
-            {
-                Arm(QLOITER, "SD up, SB up"),
-                Box(O("Take off to 10 m", ObjectiveKind.HoldBox, new[] { QLOITER }, "takeoff",
-                    "Climb straight up into the yellow box 10 m above the pad and hold the height with the throttle in the middle " +
-                    "for 5 seconds.", ""), new Vector3(0, 0, 10), new Vector3(4, 4, 2), 5f),
-                Box(O("Hover in QHOVER", ObjectiveKind.HoldBox, new[] { QHOVER }, "hover",
-                    "Select QHOVER: SD up, SB middle (press X once). Hold the aircraft in the smaller box for 8 seconds, correcting " +
-                    "the drift with the right stick.", "QHOVER does not hold the position: keep correcting with small inputs."),
-                    new Vector3(0, 0, 10), new Vector3(3, 3, 1.5f), 8f),
-                Climb30(new[] { QLOITER, QHOVER }),
-                SelectFbwa(fw),
-                GateA(fw),
-                Transition(),
-                ApproachGate(),
-                BackTransition(),
-                HoverAbovePad(),
-                LandOnPad(3f, 1.5f, new[] { QLOITER, QHOVER }),
-                Disarm()
-            },
-            new[]
-            {
-                R(ScoreMetric.TakeoffDrift, 1f, 6f, 0.10f), R(ScoreMetric.HoverAltitudeRms, 0.5f, 3f, 0.10f),
-                R(ScoreMetric.HoverPositionRms, 1f, 5f, 0.10f), R(ScoreMetric.TransitionAltitudeLoss, 2f, 15f, 0.15f),
-                R(ScoreMetric.CruiseAltitudeRms, 3f, 15f, 0.05f), R(ScoreMetric.TouchdownDistance, 1f, 8f, 0.15f),
-                R(ScoreMetric.TouchdownDescent, 0.5f, 2f, 0.15f), R(ScoreMetric.StickSmoothness, 0.5f, 3f, 0.05f),
-                R(ScoreMetric.LimitViolations, 0f, 3f, 0.15f)
-            }, null);
+            new[] { QLOITER, QHOVER, FBWA, QRTL }, 120f, 450f, 720f, CompleteFlight(), CompleteFlightRubric(), null);
 
+        WriteMission();
         AssetDatabase.SaveAssets();
-        Debug.Log("Level definitions written to " + ScenarioFolder + "/S1..S5.");
+        Debug.Log("Level definitions written to " + ScenarioFolder + "/S1..S6 (S6 = mission).");
+    }
+
+    // Level 5 and the mission fly the same route.
+    static ScenarioObjective[] CompleteFlight()
+    {
+        int[] fw = { FBWA };
+        return new[]
+        {
+            Arm(QLOITER, "SD up, SB up"),
+            Box(O("Take off to 10 m", ObjectiveKind.HoldBox, new[] { QLOITER }, "takeoff",
+                "Climb straight up into the yellow box 10 m above the pad and hold the height with the throttle in the middle " +
+                "for 5 seconds.", ""), new Vector3(0, 0, 10), new Vector3(4, 4, 2), 5f),
+            Box(O("Hover in QHOVER", ObjectiveKind.HoldBox, new[] { QHOVER }, "hover",
+                "Select QHOVER: SD up, SB middle (press X once). Hold the aircraft in the smaller box for 8 seconds, correcting " +
+                "the drift with the right stick.", "QHOVER does not hold the position: keep correcting with small inputs."),
+                new Vector3(0, 0, 10), new Vector3(3, 3, 1.5f), 8f),
+            Climb30(new[] { QLOITER, QHOVER }),
+            SelectFbwa(fw),
+            GateA(fw),
+            Transition(),
+            ApproachGate(),
+            BackTransition(),
+            HoverAbovePad(),
+            LandOnPad(3f, 1.5f, new[] { QLOITER, QHOVER }),
+            Disarm()
+        };
+    }
+
+    static ScoreItem[] CompleteFlightRubric()
+    {
+        return new[]
+        {
+            R(ScoreMetric.TakeoffDrift, 1f, 6f, 0.10f), R(ScoreMetric.HoverAltitudeRms, 0.5f, 3f, 0.10f),
+            R(ScoreMetric.HoverPositionRms, 1f, 5f, 0.10f), R(ScoreMetric.TransitionAltitudeLoss, 2f, 15f, 0.15f),
+            R(ScoreMetric.CruiseAltitudeRms, 3f, 15f, 0.05f), R(ScoreMetric.TouchdownDistance, 1f, 8f, 0.15f),
+            R(ScoreMetric.TouchdownDescent, 0.5f, 2f, 0.15f), R(ScoreMetric.StickSmoothness, 0.5f, 3f, 0.05f),
+            R(ScoreMetric.LimitViolations, 0f, 3f, 0.15f)
+        };
+    }
+
+    // The mission (S6): the pre-test and post-test. Always open. The Level 5 route and rubric, so the two tests and Level 5
+    // compare directly, but as a test: no automatic help and no tips. Each step still says what to do.
+    static void WriteMission()
+    {
+        ScenarioObjective[] steps = CompleteFlight();
+        foreach (ScenarioObjective o in steps) { o.hint = ""; o.helpAfterSeconds = 0f; }
+        Write(LevelSession.MissionLevel, "Mission: test flight",
+            "Mission. This is the test flight, flown before the training (pre-test) and after it (post-test). There is no " +
+            "automatic help: fly it the best you can. Take off to 10 m, hover in QHOVER, climb to 30 m, transition in FBWA, fly " +
+            "through Gate A and the approach gate, back-transition, hover above the pad and land on it. Time limit 12 minutes." +
+            Recovery,
+            new[] { QLOITER, QHOVER, FBWA, QRTL }, 120f, 450f, 720f, steps, CompleteFlightRubric(), null, false);
     }
 
     static void Write(int level, string title, string briefing, int[] allowed, float maxAlt, float maxDist, float timeLimit,
-                      ScenarioObjective[] steps, ScoreItem[] rubric, ScoreItem[] common)
+                      ScenarioObjective[] steps, ScoreItem[] rubric, ScoreItem[] common, bool help = true)
     {
         string path = ScenarioFolder + "/S" + level + ".asset";
         var def = AssetDatabase.LoadAssetAtPath<ScenarioDefinition>(path);
@@ -425,7 +453,7 @@ public static class TrainingLevelsBuilder
         def.level = level;
         def.title = title;
         def.briefing = briefing;
-        def.helpEnabled = true;
+        def.helpEnabled = help;
         def.objectives = steps;
         def.limits = new ScenarioLimits
         {

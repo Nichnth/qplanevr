@@ -7,7 +7,9 @@ using UnityEngine.SceneManagement;
 // Touch-controller buttons for the panels, now that the aircraft is flown with the RadioMaster:
 //   A (right)                 opens the flight panel (menu board); while the starting guide is open A, B and X are its buttons
 //   B (right)                 brings the FPV panel up in front of where you look
-//   right stick click         hides the radio and debug panels, or shows them again
+//   right stick click         shows the radio and debug panels, or hides them again (hidden at start)
+// Each of those two panels also gets a close X (point and pull the trigger), and the flight panel has a
+// Show / Hide radio and debug panels button (InfoShown / SetInfo below).
 // It also moves the old uses out of the way: B no longer toggles the guide panel (H key still does), the right grip
 // no longer toggles the FPV panel, and recentre moves from the right stick click to the right grip.
 // Made automatically when the game starts and kept across scene loads; it finds the panels in each scene.
@@ -23,6 +25,31 @@ public class HandPanelButtons : MonoBehaviour
     ClosablePanel menu;
     FpvPanelControl fpv;
     readonly List<GameObject> info = new List<GameObject>();
+    readonly List<ClosablePanel> infoPanels = new List<ClosablePanel>();
+    static HandPanelButtons instance;
+    static bool infoWanted;      // the radio and debug panels start hidden (their data is on the FPV panel); kept across scenes
+
+    // True when the radio or the debug panel is showing.
+    public static bool InfoShown
+    {
+        get
+        {
+            if (instance == null) return false;
+            foreach (ClosablePanel p in instance.infoPanels) if (p != null && p.IsOpen) return true;
+            return false;
+        }
+    }
+
+    public static void SetInfo(bool show)
+    {
+        infoWanted = show;
+        if (instance == null) return;
+        foreach (ClosablePanel p in instance.infoPanels)
+        {
+            if (p == null) continue;
+            if (show) p.Open(); else p.Close();
+        }
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Create()
@@ -32,6 +59,8 @@ public class HandPanelButtons : MonoBehaviour
         DontDestroyOnLoad(go);
         go.AddComponent<HandPanelButtons>();
     }
+
+    void Awake() { instance = this; }
 
     void OnEnable()
     {
@@ -102,10 +131,48 @@ public class HandPanelButtons : MonoBehaviour
     void FindInfoPanels()
     {
         info.Clear();
+        infoPanels.Clear();
         var r = FindFirstObjectByType<VirtualRadioPanel>(FindObjectsInactive.Include);
         var d = FindFirstObjectByType<MavDebugPanel>(FindObjectsInactive.Include);
         if (r != null) AddRoot(r.text != null ? r.text.transform : r.transform);
         if (d != null) AddRoot(d.text != null ? d.text.transform : d.transform);
+        foreach (GameObject g in info) infoPanels.Add(MakeClosable(g));
+        StartCoroutine(ApplyInfo());
+    }
+
+    // A close X in the panel's top-right corner, styled like the other panels; the panel hides with a CanvasGroup so its
+    // text keeps updating. It gets the menu board's pointer raycaster so the controller ray can click the X.
+    ClosablePanel MakeClosable(GameObject root)
+    {
+        root.SetActive(true);                        // older builds hid the panel with SetActive
+        var c = root.GetComponent<ClosablePanel>();
+        if (c == null)
+        {
+            c = root.AddComponent<ClosablePanel>();
+            c.owner = null;
+            c.reopenWithBoards = false;
+            ClosablePanel other = null;
+            foreach (ClosablePanel p in FindObjectsByType<ClosablePanel>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (p != c && p.theme != null) { other = p; break; }
+            if (other != null)
+            {
+                c.theme = other.theme;
+                foreach (Component rc in other.GetComponentInParent<Canvas>(true).rootCanvas.GetComponents<Component>())
+                    if (rc != null && rc.GetType().Name.Contains("GraphicRaycaster") && root.GetComponent(rc.GetType()) == null)
+                    { root.AddComponent(rc.GetType()); break; }
+            }
+        }
+        return c;
+    }
+
+    System.Collections.IEnumerator ApplyInfo()
+    {
+        yield return null;                           // after the panels' own Start
+        foreach (ClosablePanel p in infoPanels)
+        {
+            if (p == null) continue;
+            if (infoWanted) p.Open(); else p.Close();
+        }
     }
 
     void AddRoot(Transform t)
@@ -133,8 +200,6 @@ public class HandPanelButtons : MonoBehaviour
     void OnInfo(InputAction.CallbackContext c)
     {
         if (info.Count == 0) { Debug.LogWarning("HandPanelButtons: right stick click, no radio/debug panels"); return; }
-        bool anyShown = false;
-        foreach (GameObject g in info) if (g != null && g.activeSelf) anyShown = true;
-        foreach (GameObject g in info) if (g != null) g.SetActive(!anyShown);
+        SetInfo(!InfoShown);
     }
 }

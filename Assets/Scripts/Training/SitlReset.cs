@@ -19,7 +19,8 @@ public class SitlReset : MonoBehaviour
     public bool OnPadAndSafe()
     {
         FlightSample f = view.Current;
-        return f.linkUp && f.posValid && !f.armed && f.distance < padRadius && f.up < 1.0f && f.groundspeed < 0.5f;
+        return f.linkUp && f.posValid && !f.armed && f.distance < padRadius && f.up < 1.0f && f.groundspeed < 0.5f
+            && Mathf.Abs(f.rollDeg) < 30f && Mathf.Abs(f.pitchDeg) < 30f;   // upright: a crash on the pad still needs the reboot
     }
 
     public void Cancel() { Busy = false; Status = "Cancelled"; }

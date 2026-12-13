@@ -25,6 +25,7 @@ public class ClosablePanel : MonoBehaviour
     public RectTransform corner;           // where the X goes (top right); empty = this object
     public float buttonSize = 64f;         // canvas units (hit area)
     public float inset = 14f;              // from the top-right corner, inside the border
+    public bool reopenWithBoards = true;   // false: stays closed when a run starts or ends (radio and debug panels)
 
     static readonly List<ClosablePanel> all = new List<ClosablePanel>();
     CanvasGroup group;
@@ -93,7 +94,7 @@ public class ClosablePanel : MonoBehaviour
     // Opens the panels that are hidden with a CanvasGroup (menu, banner); used when a run starts or ends.
     public static void ReopenBoards()
     {
-        foreach (ClosablePanel p in all.ToArray()) if (p.Owner == null) p.Open();
+        foreach (ClosablePanel p in all.ToArray()) if (p.Owner == null && p.reopenWithBoards) p.Open();
     }
 
     void BuildButton()

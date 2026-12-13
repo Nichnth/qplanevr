@@ -60,6 +60,7 @@ public class ScenarioRunner : MonoBehaviour
     public bool Begin(int index)
     {
         if (State == RunState.Resetting || State == RunState.Running) return false;
+        if (reset.Busy) return false;                          // the crash recovery is still bringing the aircraft back
         if (index < 0 || index >= scenarios.Length || scenarios[index] == null) return false;
         Active = scenarios[index];
         ObjectiveIndex = -1; Reason = ""; Live = ""; armTime = -1; linkDownSince = -1; lastWarn.Clear();
@@ -78,6 +79,12 @@ public class ScenarioRunner : MonoBehaviour
             StartObjective(0);
         }));
         return true;
+    }
+
+    // A crash seen by the visuals (CrashEffects: obstacle or hard ground contact) ends the run as failed.
+    public void FailFromCrash(string cause)
+    {
+        if (State == RunState.Running) Fail("Crash: " + cause + ".", "crash");
     }
 
     public void Abort()
@@ -334,6 +341,8 @@ public class ScenarioRunner : MonoBehaviour
         if (result == RunState.Passed)
             body = string.Format("Passed in {0}:{1:00}. If the motors are still armed, flip SA to DISARM. Your score and the debrief are on the menu board.",
                                  (int)(lastRunSeconds / 60), (int)(lastRunSeconds % 60));
+        else if (result == RunState.Failed && code == "crash")
+            body = "Not passed. " + reason + "\n\nThe aircraft is put back on the pad by itself (the simulator restarts). Then press Restart level on the menu board.";
         else if (result == RunState.Failed)
             body = "Not passed. " + reason + "\n\nIf the aircraft is still flying: SD down, SB middle (QRTL) and let it land itself, or land it yourself. Then press Restart level on the menu board.";
         else

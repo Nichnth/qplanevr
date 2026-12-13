@@ -24,7 +24,7 @@ public static class HomePageBuilder
     [MenuItem("Tools/UI/Build home page")]
     static void BuildMenu()
     {
-        if (!EditorUtility.DisplayDialog("Build home page",
+        if (!Application.isBatchMode && !EditorUtility.DisplayDialog("Build home page",
             "This (re)creates HomeCanvas in Game.unity and then rebuilds Assets/Scenes/Levels/Level1 to Level5 from it. " +
             "Commit to Git first.", "Build", "Cancel")) return;
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
@@ -73,7 +73,6 @@ public static class HomePageBuilder
             return false;
         }
         var old = P.Find<HomePage>();
-        Sprite[] oldPictures = OldPictures(old);   // pictures set in the Inspector on text-only slides
         if (old != null) Object.DestroyImmediate(old.gameObject);
 
         // Canvas: same place, scale and raycaster as the menu board.
@@ -108,28 +107,9 @@ public static class HomePageBuilder
         var hp = go.AddComponent<HomePage>();
         hp.session = session; hp.runner = runner; hp.menuBoard = menuGo;
 
-        // Main page: logo, text, four buttons.
+        // Main page (Figma Design-Page, main-menu-panel 139:129): see BuildMain.
         RectTransform main = Page(root, "MainPage");
-        var logoImg = P.Child<Image>(main, "Logo");
-        logoImg.sprite = logo;
-        logoImg.preserveAspect = true;
-        logoImg.raycastTarget = false;
-        float logoW = Mathf.Min(Width - 2f * pad, LogoMaxW);
-        float logoH = logoW * logo.rect.height / logo.rect.width;
-        P.Top(logoImg.rectTransform, Side(logoW), pad, logoH);
-
-        var tag = P.Child<TextMeshProUGUI>(main, "Tagline");
-        P.Body(tag, t, body);
-        tag.text = Tagline;
-        tag.raycastTarget = false;
-        float tagTop = pad + logoH + gap * 0.5f, tagH = 130f;
-        P.Top(tag.rectTransform, Side(TextW), tagTop, tagH);
-
-        RectTransform list = List(main, "Buttons", Side(MainListW), tagTop + tagH + gap, 4 * 92f);
-        hp.freeFlightButton = MakeButton(list, "Free flight mode", t, 80f, 1.3f);
-        hp.levelModeButton = MakeButton(list, "Level mode", t, 80f, 1.3f);
-        hp.guideButton = MakeButton(list, "Starting guide", t, 80f, 1.3f);
-        hp.exitButton = MakeButton(list, "Exit game", t, 80f, 1.3f);
+        BuildMain(main, t, hp, logo);
         hp.mainPage = main.gameObject;
 
         // Level mode page: title, the five levels (made from the template at runtime), Back.
@@ -142,9 +122,9 @@ public static class HomePageBuilder
         hp.levelsBackButton = BottomButton(levels, "Back", t, pad);
         hp.levelsPage = levels.gameObject;
 
-        // Starting guide page (Figma starting-guide-1 to 8): see BuildGuide.
+        // Starting guide page (Figma starting-guide-1 to 13): see BuildGuide.
         RectTransform guide = Page(root, "GuidePage");
-        BuildGuide(guide, t, hp, oldPictures);
+        BuildGuide(guide, t, hp);
         hp.guidePage = guide.gameObject;
         levels.gameObject.SetActive(false);
         guide.gameObject.SetActive(false);
@@ -173,7 +153,7 @@ public static class HomePageBuilder
         home.rotation = Quaternion.LookRotation(fwd, Vector3.up);      // canvas front faces the player
     }
 
-    // ---- Starting guide (Figma Design-Page, frames starting-guide-1 to 8, 647 x 403 px) ----
+    // ---- Starting guide (Figma Design-Page, frames starting-guide-1 to 13, 647 x 403 px) ----
     // The frame is scaled to the panel height (G canvas units per design px) and centred across its width.
     // Positions below are the design's px, measured from the frame's top-left corner.
     const string GuideArt = "Assets/UI/Guide/";
@@ -181,23 +161,69 @@ public static class HomePageBuilder
     static readonly Color Red = new Color32(237, 82, 90, 255);          // #ED525A
     static readonly Color Clear = new Color(0f, 0f, 0f, 0f);
 
-    static Sprite[] OldPictures(HomePage old)
+    // ---- Main page (Figma Design-Page, main-menu-panel, 647 x 407 px) ----
+    // Same scaling as the guide: design px x M canvas units, centred across the wide panel. Line art (radio and
+    // quadplane drawings, rendered from the design's SVGs) sits behind the text and is clipped to the board.
+    const string HomeArt = "Assets/UI/Home/";
+    const float MainW = 647f, MainH = 407f;
+    const string MainTagline = "<b><i>The sky is limitless!</i></b> Challenge your skill and develop your understanding to fly your own UAV!";
+
+    static void BuildMain(RectTransform page, UiTheme t, HomePage hp, Sprite logo)
     {
-        if (old == null || old.guide == null || old.guide.slides == null) return null;
-        var s = new Sprite[old.guide.slides.Length];
-        for (int i = 0; i < s.Length; i++) s[i] = old.guide.slides[i] != null ? old.guide.slides[i].image : null;
-        return s;
+        float g = Height / MainH, ox = (Width - MainW * g) * 0.5f;
+
+        var art = P.Child<RectTransform>(page, "Art");
+        P.Stretch(art, 0, 0, 0, 0);
+        art.gameObject.AddComponent<RectMask2D>();
+        Art(art, "Radio", "Home_Radio.png", 467.244f, 170f, 328.061f, 321.527f, 1f, g, ox);
+        Art(art, "PlaneBody", "Home_Plane_Body.png", -86f, 155f, 311.764f, 288.592f, 0.35f, g, ox);
+        Art(art, "PlaneRotors", "Home_Plane_Rotors.png", -59.27f, 232.976f, 306.27f, 189.584f, 0.35f, g, ox);
+
+        var logoImg = P.Child<Image>(page, "Logo");                     // Text Logo frame, 409 x 79.2
+        logoImg.sprite = logo; logoImg.preserveAspect = true; logoImg.raycastTarget = false;
+        At(logoImg.rectTransform, 119f, 28f, 409f, 79.208f, g, ox);
+
+        var tag = P.Child<TextMeshProUGUI>(page, "Tagline");            // Inter Medium 16, white, centred
+        At(tag.rectTransform, 100f, 123.208f, 447f, 38f, g, ox);
+        Text(tag, t, 16f * g, FontStyles.Normal, TextAlignmentOptions.Top, Color.white);
+        tag.text = MainTagline;
+
+        // Four buttons (Thuast 16, two-tone red), 207 px wide columns centred on the panel
+        float size = 16f * g / t.Px(t.buttonSizePx);
+        float[] y = { 209.208f, 257.208f, 304.559f, 351.759f };
+        string[] labels = { "Free flight mode", "Level mode", "Starting guide", "Exit game" };
+        var b = new Button[4];
+        for (int i = 0; i < 4; i++)
+        {
+            b[i] = MakeButton(page, labels[i], t, 28f * g, size);
+            At((RectTransform)b[i].transform, 210f, y[i], 227f, 28f, g, ox);
+            var tx = b[i].GetComponentInChildren<TMP_Text>(true);
+            if (tx != null) tx.textWrappingMode = TextWrappingModes.NoWrap;
+        }
+        hp.freeFlightButton = b[0]; hp.levelModeButton = b[1]; hp.guideButton = b[2]; hp.exitButton = b[3];
     }
 
-    static void BuildGuide(RectTransform page, UiTheme t, HomePage hp, Sprite[] oldPictures)
+    static void Art(RectTransform parent, string name, string file, float x, float y, float w, float h, float alpha, float g, float ox)
+    {
+        var img = P.Child<Image>(parent, name);
+        img.sprite = ImportSprite(HomeArt + file);
+        img.color = new Color(1f, 1f, 1f, alpha);
+        img.raycastTarget = false;
+        At(img.rectTransform, x, y, w, h, g, ox);
+    }
+
+    static void BuildGuide(RectTransform page, UiTheme t, HomePage hp)
     {
         float g = Height / FrameH, ox = (Width - FrameW * g) * 0.5f;
         var sg = page.gameObject.AddComponent<StartingGuide>();
-        sg.slides = StartingGuide.DefaultSlides(ImportSprite(GuideArt + "Radio_Both.png"), ImportSprite(GuideArt + "Radio_Left.png"),
-            ImportSprite(GuideArt + "Radio_Right.png"), ImportSprite(GuideArt + "Radio_Arm.png"), ImportSprite(GuideArt + "Radio_Switches.png"));
-        if (oldPictures != null)
-            for (int i = 0; i < oldPictures.Length && i < sg.slides.Length; i++)
-                if (oldPictures[i] != null && sg.slides[i].figure == StartingGuide.Figure.None) sg.slides[i].image = oldPictures[i];
+        sg.slides = StartingGuide.DefaultSlides(n => ImportSprite(GuideArt + n + ".png"));
+
+        // Slide 1: the radio drawing of the home page, cut off by the panel's right edge, behind the text
+        var cover = P.Child<RectTransform>(page, "CoverFigure");
+        P.Stretch(cover, 12, 12, 12, 12);          // inside the panel border
+        cover.gameObject.AddComponent<RectMask2D>();
+        Art(cover, "Radio", "Home_Radio.png", 408f, 12.3f, 328.061f, 321.527f, 1f, g, 2f * ox);
+        sg.coverFigure = cover.gameObject;
 
         // Title "STARTING GUIDE" (Thuast 20, two-tone like the other panel titles)
         var title = P.Child<TextMeshProUGUI>(page, "Title");
@@ -217,13 +243,14 @@ public static class HomePageBuilder
         var row = P.Child<RectTransform>(left, "Progress");
         P.Get<LayoutElement>(row.gameObject).preferredHeight = 24f * g;
         var counter = P.Child<TextMeshProUGUI>(row, "Counter");
-        At(counter.rectTransform, 0f, 0f, 62f, 24f, g, 0f);
+        At(counter.rectTransform, 0f, 0f, 78f, 24f, g, 0f);
         Text(counter, t, 20f * g, FontStyles.Bold | FontStyles.Italic, TextAlignmentOptions.MidlineLeft, Color.white);
-        counter.text = "1 / 15";
-        var barRt = Box(row, "Bar", 70f, 5.8f, 214f, 12.361f, g, 0f, Red, 0.773f, null);
+        counter.textWrappingMode = TextWrappingModes.NoWrap;
+        counter.text = "1 / 13";
+        var barRt = Box(row, "Bar", 82f, 5.8f, 202f, 12.361f, g, 0f, Red, 0.773f, null);
         var fill = P.Child<Image>(barRt, "Fill");
         fill.color = Red; fill.raycastTarget = false;
-        fill.rectTransform.anchorMin = Vector2.zero; fill.rectTransform.anchorMax = new Vector2(0.07f, 1f);
+        fill.rectTransform.anchorMin = Vector2.zero; fill.rectTransform.anchorMax = new Vector2(1f / 13f, 1f);
         fill.rectTransform.offsetMin = fill.rectTransform.offsetMax = Vector2.zero;
         fill.rectTransform.SetAsFirstSibling();
 
@@ -235,10 +262,12 @@ public static class HomePageBuilder
         var note = P.Child<TextMeshProUGUI>(left, "Note");
         Text(note, t, 12f * g, FontStyles.Bold | FontStyles.Italic, TextAlignmentOptions.TopLeft, Red);
 
+        sg.leftColumn = left;
+        sg.columnNarrow = new Vector2(ox + 45.5f * g, 300f * g); sg.columnWide = new Vector2(ox + 36f * g, 575f * g);
         sg.counter = counter; sg.progressFill = fill.rectTransform;
         sg.instruction = instr; sg.tasks = tasks; sg.note = note;
 
-        // Right: radio drawing with the four live bars (slides 1-6 and 8)
+        // Right: radio drawing with the four live bars (slides 7-11 and 13)
         var bars = P.Child<RectTransform>(page, "BarsFigure");
         At(bars, 361.5f, 86f, 240f, 240f, g, ox);
         var radio = P.Child<Image>(bars, "Radio");
@@ -251,7 +280,7 @@ public static class HomePageBuilder
         sg.throttle = MakeBar(bars, t, "Throttle", 227.14f, 35.54f, 12.361f, 168.423f, true, 217f, 120.25f, 60f, 11.2f, -90f, g);
         sg.barsFigure = bars.gameObject;
 
-        // Right: radio with the mode switches and the SD x SB table (slide 7)
+        // Right: radio with the mode switches and the SD x SB table (slide 12)
         var modes = P.Child<RectTransform>(page, "ModesFigure");
         At(modes, 361.5f, 86f, 240f, 240f, g, ox);
         var modeLabel = P.Child<TextMeshProUGUI>(modes, "Mode");
@@ -288,12 +317,8 @@ public static class HomePageBuilder
         sg.modesFigure = modes.gameObject;
         modes.gameObject.SetActive(false);
 
-        // Picture slot for text-only slides (Part 2), where the figure would be
-        var pic = P.Child<Image>(page, "Picture");
-        At(pic.rectTransform, 361.5f, 86f, 240f, 240f, g, ox);
-        pic.preserveAspect = true; pic.raycastTarget = false;
-        pic.gameObject.SetActive(false);
-        sg.picture = pic;
+        BuildPair(page, t, sg, g, ox);
+        BuildModeTable(page, t, sg, g, ox);
 
         // Bottom row: PREVIOUS (A), NEXT (B), FINISH GUIDE (X)
         float size = 10f * g / t.Px(t.buttonSizePx);
@@ -303,6 +328,63 @@ public static class HomePageBuilder
 
         hp.guide = sg;
         EditorUtility.SetDirty(sg);
+    }
+
+    // Slides 2 and 4-6: two drawings side by side (278 x 160 px, 12 px above the design's 136 px frame for the red marks),
+    // with one text under both or a caption under each.
+    static void BuildPair(RectTransform page, UiTheme t, StartingGuide sg, float g, float ox)
+    {
+        var pair = P.Child<RectTransform>(page, "PairFigure");
+        P.Stretch(pair, 0, 0, 0, 0);
+        float[] x = { 46f, 323.5f };
+        var pics = new Image[2];
+        var caps = new TMP_Text[2];
+        for (int i = 0; i < 2; i++)
+        {
+            pics[i] = P.Child<Image>(pair, "Picture" + "AB"[i]);
+            At(pics[i].rectTransform, x[i], 124f, 278f, 160f, g, ox);
+            pics[i].preserveAspect = true; pics[i].raycastTarget = false;
+            var c = P.Child<TextMeshProUGUI>(pair, "Caption" + "AB"[i]);
+            At(c.rectTransform, x[i] + 10f, 288f, 256f, 64f, g, ox);
+            Text(c, t, 12f * g, FontStyles.Normal, TextAlignmentOptions.TopLeft, Color.white);
+            caps[i] = c;
+        }
+        var tx = P.Child<TextMeshProUGUI>(pair, "Text");
+        At(tx.rectTransform, 36f, 298f, 575f, 54f, g, ox);
+        Text(tx, t, 12f * g, FontStyles.Normal, TextAlignmentOptions.TopLeft, Color.white);
+        sg.pairFigure = pair.gameObject;
+        sg.pairA = pics[0]; sg.pairB = pics[1];
+        sg.pairCaptionA = caps[0]; sg.pairCaptionB = caps[1]; sg.pairText = tx;
+        pair.gameObject.SetActive(false);
+    }
+
+    // Slide 3: the six modes and what the autopilot does in each (a filled bar = the autopilot does it).
+    static void BuildModeTable(RectTransform page, UiTheme t, StartingGuide sg, float g, float ox)
+    {
+        var fig = P.Child<RectTransform>(page, "ModeTableFigure");
+        At(fig, 36f, 168f, 575f, 175f, g, ox);
+        string[] head = { "Mode", "Flight", "Balance", "Height", "Position", "Landing", "Fly home" };
+        string[] mode = { "QLOITER", "QHOVER", "QSTABILIZE", "FBWA", "QLAND", "QRTL" };
+        string[] does = { "11100", "11000", "10000", "10000", "11110", "11111" };      // same order as head, from Balance on
+        const float rowH = 25f, modeW = 90f, flightW = 85f, colW = 80f;
+        for (int r = 0; r < 7; r++)
+            for (int c = 0; c < 7; c++)
+            {
+                float x = c == 0 ? 0f : c == 1 ? modeW : modeW + flightW + (c - 2) * colW, w = c == 0 ? modeW : c == 1 ? flightW : colW;
+                var box = Box(fig, "Cell" + r + c, x, r * rowH, w, rowH, g, 0f, Color.white, 0.5f, null);
+                if (r > 0 && c > 1)
+                {
+                    bool on = does[r - 1][c - 2] == '1';
+                    var bar = Box(box, "Bar", (w - 44f) * 0.5f, (rowH - 9f) * 0.5f, 44f, 9f, g, 0f, on ? Red : new Color(1f, 1f, 1f, 0.25f), 0.773f, null);
+                    if (on) { var f = P.Child<Image>(bar, "Fill"); P.Stretch(f.rectTransform, 0, 0, 0, 0); f.color = Red; f.raycastTarget = false; }
+                    continue;
+                }
+                string s = r == 0 ? head[c] : c == 0 ? mode[r - 1] : mode[r - 1] == "FBWA" ? "Fixed-wing" : "VTOL";
+                var tx = Label(box, t, "Text", s, 0f, 0f, w, rowH, 11f, g);
+                if (r == 0 || c == 0) tx.fontStyle = FontStyles.Bold;
+            }
+        sg.modeTableFigure = fig.gameObject;
+        fig.gameObject.SetActive(false);
     }
 
     // Top-left placement in design px: x, y from the parent's top-left corner (plus ox canvas units), w x h.
@@ -349,7 +431,7 @@ public static class HomePageBuilder
         if (parts != null) parts.Add(img);
     }
 
-    // A live bar: white outline + fill (from the left, or from the bottom when vertical), a label, and a red target mark.
+    // A live bar: white outline + fill (from the left, or from the bottom when vertical) and a label.
     static StartingGuide.Bar MakeBar(RectTransform fig, UiTheme t, string name, float x, float y, float w, float h, bool vertical,
                                      float lx, float ly, float lw, float lh, float rot, float g)
     {
@@ -363,14 +445,6 @@ public static class HomePageBuilder
         fill.rectTransform.SetAsFirstSibling();
         parts.Add(fill);
 
-        var mark = P.Child<Image>(frame, "Target");
-        mark.color = Red; mark.raycastTarget = false;
-        var m = mark.rectTransform;
-        m.pivot = new Vector2(0.5f, 0.5f);
-        if (vertical) { m.anchorMin = new Vector2(0f, 0.5f); m.anchorMax = new Vector2(1f, 0.5f); m.offsetMin = new Vector2(-2f * g, -1.5f * g); m.offsetMax = new Vector2(2f * g, 1.5f * g); }
-        else { m.anchorMin = new Vector2(0.5f, 0f); m.anchorMax = new Vector2(0.5f, 1f); m.offsetMin = new Vector2(-1.5f * g, -2f * g); m.offsetMax = new Vector2(1.5f * g, 2f * g); }
-        mark.gameObject.SetActive(false);
-
         TMP_Text label;
         if (rot == 0f) label = Label(fig, t, name + "Label", name, lx, ly, lw, lh, 9.271f, g);
         else
@@ -383,7 +457,7 @@ public static class HomePageBuilder
             rt.localRotation = Quaternion.Euler(0f, 0f, rot);
         }
         parts.Add(label);
-        return new StartingGuide.Bar { fill = fill.rectTransform, parts = parts.ToArray(), vertical = vertical, target = m };
+        return new StartingGuide.Bar { fill = fill.rectTransform, parts = parts.ToArray(), vertical = vertical };
     }
 
     static TMP_Text Label(RectTransform parent, UiTheme t, string name, string text, float x, float y, float w, float h, float sizePx, float g)

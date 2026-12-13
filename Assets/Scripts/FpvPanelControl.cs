@@ -14,6 +14,13 @@ public class FpvPanelControl : MonoBehaviour, IClosable
     public float[] yawPresetsDeg = { -35f, 0f, 35f };    // left, centre, right of where you look
     public bool startVisible = true;
 
+    // Locked to the left: the panel sits leftYawDeg left of the pilot station's forward (towards the pad) and dropDeg
+    // below eye level, so looking right or down at the other panels leaves it where it is. Looking further left or up
+    // pushes it along: its right edge (or its top edge) never comes past the centre of the view.
+    public bool lockLeft = true;
+    public float leftYawDeg = 32f;
+    public Transform anchor;                             // PilotStationRecenter when empty; else the head yaw at start
+
     // Touch controllers: right grip toggles, left menu button moves (X and Y are switch SB).
     public InputAction toggleAction = new InputAction(binding: "<XRController>{RightHand}/{GripButton}");
     public InputAction moveAction = new InputAction(binding: "<XRController>{LeftHand}/{MenuButton}");
@@ -26,6 +33,7 @@ public class FpvPanelControl : MonoBehaviour, IClosable
     public bool radioReversed;
 
     int preset;
+    float anchorYaw; bool haveAnchor;
     InputDevice radio; AxisControl radioSwitch; float nextFind; int lastPos = -1;
 
     void OnEnable()
@@ -44,8 +52,43 @@ public class FpvPanelControl : MonoBehaviour, IClosable
     {
         panel.SetActive(false);
         yield return new WaitForSeconds(0.5f);   // let head tracking start
+        if (anchor == null) { var ps = FindFirstObjectByType<PilotStationRecenter>(); if (ps != null) anchor = ps.transform; }
         Place();
         panel.SetActive(startVisible);
+    }
+
+    // Yaw and pitch (down positive) of the panel, seen from the head, in degrees.
+    void LateUpdate()
+    {
+        if (!lockLeft || head == null || panel == null || !panel.activeInHierarchy) return;
+        float baseYaw = anchor != null ? anchor.eulerAngles.y : (haveAnchor ? anchorYaw : (anchorYaw = head.eulerAngles.y));
+        haveAnchor = true;
+        Vector3 hf = head.forward;
+        float headYaw = Mathf.Atan2(hf.x, hf.z) * Mathf.Rad2Deg;
+        float headPitch = -Mathf.Asin(Mathf.Clamp(hf.y, -1f, 1f)) * Mathf.Rad2Deg;   // down positive
+        Vector2 half = HalfSizeDeg();
+        float yaw = baseYaw - leftYawDeg;
+        float dYaw = Mathf.DeltaAngle(yaw, headYaw - half.x);           // negative: gaze is left of the locked place
+        if (dYaw < 0f) yaw += dYaw;
+        float pitch = Mathf.Min(dropDeg, headPitch + half.y);            // looking up lifts it, looking down does not
+        Vector3 dir = Quaternion.Euler(pitch, yaw, 0f) * Vector3.forward;
+        Vector3 target = head.position + dir * distance;
+        Transform p = panel.transform;
+        float k = 1f - Mathf.Exp(-8f * Time.unscaledDeltaTime);
+        p.position = Vector3.Lerp(p.position, target, k);
+        p.rotation = Quaternion.LookRotation(p.position - head.position, Vector3.up);
+    }
+
+    // Half the panel's width and height as angles at the panel distance.
+    Vector2 HalfSizeDeg()
+    {
+        var rt = panel.transform as RectTransform;
+        if (rt == null) return new Vector2(12f, 9f);
+        Vector2 size = Vector2.Scale(rt.rect.size, new Vector2(rt.lossyScale.x, rt.lossyScale.y));
+        var back = rt.Find("Back") as RectTransform;                     // the themed background covers everything
+        if (back != null) size = Vector2.Scale(back.rect.size, new Vector2(back.lossyScale.x, back.lossyScale.y));
+        float d = Mathf.Max(0.1f, distance);
+        return new Vector2(Mathf.Atan2(size.x * 0.5f, d), Mathf.Atan2(size.y * 0.5f, d)) * Mathf.Rad2Deg;
     }
 
     void OnToggle(InputAction.CallbackContext c) { Toggle(); }

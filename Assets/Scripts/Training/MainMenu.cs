@@ -5,7 +5,9 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // Changed for the five training levels (report chapter 3.4). In free flight (level 0) the list holds the five
-// levels; a locked level shows why. In a level scene the list holds Restart level, Next level and Free flight.
+// levels; a locked level shows why. In a level scene the board only explains the mission briefly and has Restart level
+// and Home, during the run as well. The flight data (link, arm, mode, radio) is on the FPV panel instead, and the
+// current step is on the 3D radio (RadioCues).
 public class MainMenu : MonoBehaviour
 {
     public ScenarioRunner runner;
@@ -24,7 +26,7 @@ public class MainMenu : MonoBehaviour
     public HomePage home;                  // free-flight scene only; with it the board has a Home button instead of the levels
 
     readonly List<Button> levelButtons = new List<Button>();
-    Button restartLevel, nextLevel, freeFlight;
+    Button restartLevel, nextLevel, freeFlight, infoButton;
     readonly StringBuilder sb = new StringBuilder();
     float nextText;
 
@@ -56,7 +58,7 @@ public class MainMenu : MonoBehaviour
         }
         else if (Level == 0)
         {
-            for (int i = 1; i <= LevelSession.LevelCount; i++)
+            for (int i = 1; i <= LevelSession.TotalLevels; i++)
             {
                 int lvl = i;
                 levelButtons.Add(Make("Level " + lvl, () => { if (session != null) session.Load(lvl); }));
@@ -65,8 +67,6 @@ public class MainMenu : MonoBehaviour
         else
         {
             restartLevel = Make("Restart level", () => { if (session != null) session.Restart(); });
-            nextLevel = Make("Next level", () => { HomePage.ShowOnLoad = false; if (session != null) session.Load(Level + 1); });
-            freeFlight = Make("Free flight", () => { HomePage.ShowOnLoad = false; if (session != null) session.Load(0); });
             Make("Home", () => HomePage.GoHome(session));
         }
         buttonPrefab.gameObject.SetActive(false);
@@ -90,6 +90,19 @@ public class MainMenu : MonoBehaviour
         return "Level " + lvl;
     }
 
+    // The level's briefing, first paragraph only: what the mission is, not how to fly each step.
+    string Brief(int lvl)
+    {
+        foreach (ScenarioDefinition s in runner.scenarios)
+            if (s != null && s.level == lvl && !string.IsNullOrEmpty(s.briefing))
+            {
+                string b = s.briefing.Trim();
+                int cut = b.IndexOf("\n\n");
+                return cut > 0 ? b.Substring(0, cut) : b;
+            }
+        return "";
+    }
+
     void Refresh()
     {
         bool ready = !requireLink || view.Current.linkUp;
@@ -99,9 +112,17 @@ public class MainMenu : MonoBehaviour
             bool open = session == null || session.Unlocked(lvl);
             levelButtons[i].interactable = open;
             levelButtons[i].GetComponentInChildren<TMP_Text>().text = Title(lvl) +
-                (LevelSession.Passed(lvl) ? "  (passed)" : open ? "" : "  (pass level " + (lvl - 1) + " first)");
+                (lvl == LevelSession.MissionLevel ? "  (pre-test / post-test)" :
+                 LevelSession.Passed(lvl) ? "  (passed)" : open ? "" : "  (pass level " + (lvl - 1) + " first)");
         }
-        if (restartLevel != null) restartLevel.interactable = ready;
+        if (infoButton != null)
+        {
+            string label = HandPanelButtons.InfoShown ? "Hide radio and debug panels" : "Show radio and debug panels";
+            TMP_Text tx = infoButton.GetComponentInChildren<TMP_Text>();
+            if (tx.text != label) tx.text = label;
+        }
+        bool returning = CrashRecovery.Instance != null && CrashRecovery.Instance.Busy;   // wait until it is back on the pad
+        if (restartLevel != null) restartLevel.interactable = ready && !returning;
         if (nextLevel != null)
         {
             bool show = Level < LevelSession.LevelCount && session != null && session.Unlocked(Level + 1);
@@ -114,14 +135,23 @@ public class MainMenu : MonoBehaviour
     {
         bool busy = runner.State == RunState.Running || runner.State == RunState.Resetting;
         FlightSample f = view.Current;
-        menuPanel.SetActive(!busy);
-        abortButton.gameObject.SetActive(busy);
+        menuPanel.SetActive(Level > 0 || !busy);          // a level keeps Restart and Home on the board
+        abortButton.gameObject.SetActive(busy && Level == 0);
 
         if (Time.unscaledTime < nextText) return;
         nextText = Time.unscaledTime + 0.25f;
         Refresh();
-        MavStats st = bridge.GetStats();
         sb.Length = 0;
+        if (Level > 0)
+        {
+            string lt = Title(Level);
+            if (titleText != null && titleText.text != lt) titleText.text = lt;
+            if (titleText == null) sb.Append(lt).Append('\n');
+            sb.Append(Brief(Level));
+            statusText.text = sb.ToString();
+            return;
+        }
+        MavStats st = bridge.GetStats();
         string title = Level == 0 ? "Free flight" : Title(Level);
         if (titleText != null)
         {

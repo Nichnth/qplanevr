@@ -4,18 +4,19 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// The starting guide on the home page (Figma Design-Page, frames starting-guide-1 to 8).
-// Part 1 (slides 1-8) is hands-on: each slide tells the pilot what to do with the RadioMaster, the bars around the
-// radio drawing follow the sticks live, and the tasks tick (struck through) as the radio meets them. Next stays grey
-// until every task of the slide is done; a done slide stays unlocked. Part 2 (first flight) is text only for now.
+// The starting guide on the home page: 13 slides, from the report's table 3.4 (Figma Design-Page, starting-guide-1 to 13).
+// Slides 1-6 are for reading: welcome, what a quadplane is, the six modes, then the modes two at a time.
+// Slides 7-13 are hands-on: each tells the pilot what to do with the RadioMaster, the bars around the radio drawing
+// follow the sticks live, and the tasks tick (struck through) as the radio meets them. Next stays grey until every
+// task of the slide is done; a done slide stays unlocked. The last slide ends with Finish guide.
 // Buttons: Previous / Next / Finish guide, or A / B / X on the Touch controllers while the guide is open.
 // While the guide is open the rudder goes to SITL centred (RcInput.CentreYawForGuide): the arming practice only
 // happens here, the real aircraft never arms.
 // Built by Tools > UI > Build home page (HomePageBuilder), which fills the references below.
 public class StartingGuide : MonoBehaviour
 {
-    public enum Check { None, Edges, Throttle, Rudder, Elevator, Aileron, Targets, Modes, Arming }
-    public enum Figure { None, Bars, Modes }
+    public enum Check { None, Edges, Throttle, Rudder, Elevator, Aileron, Modes, Arming }
+    public enum Figure { None, Bars, Modes, Cover, Pair, ModeTable }
     [Flags] public enum Lit { None = 0, Aileron = 1, Pitch = 2, Rudder = 4, Throttle = 8, All = 15 }
 
     [Serializable]
@@ -27,7 +28,9 @@ public class StartingGuide : MonoBehaviour
         public Figure figure;
         public Lit lit;                     // bars drawn white; the others are dimmed
         public Sprite radio;                // radio drawing for this slide
-        public Sprite image;                // optional picture for a text-only slide (Part 2)
+        public Sprite imageA, imageB;       // Pair: the two drawings
+        [TextArea(2, 5)] public string captionA, captionB;   // Pair: text under each drawing (empty = the instruction runs under both)
+        public bool UsesRadio { get { return figure == Figure.Bars || figure == Figure.Modes; } }
     }
 
     [Serializable]
@@ -36,17 +39,19 @@ public class StartingGuide : MonoBehaviour
         public RectTransform fill;          // anchored at the left (horizontal) or bottom (vertical) of the frame
         public Graphic[] parts;             // frame lines, fill and label: coloured together
         public bool vertical;
-        public RectTransform target;        // red mark for the both-sticks slide (inactive when unused)
     }
 
-    public Slide[] slides = DefaultSlides(null, null, null, null, null);
+    public Slide[] slides = DefaultSlides(_ => null);
 
     [Header("Layout (filled by the builder)")]
-    public TMP_Text counter;                // "3 / 15"
+    public TMP_Text counter;                // "3 / 13"
     public RectTransform progressFill;
     public TMP_Text instruction, tasks, note;
-    public GameObject barsFigure, modesFigure;
-    public Image radioImage, modesRadio, picture;
+    public RectTransform leftColumn;        // progress row and text; wider (and a little further left) on the reading slides
+    public Vector2 columnNarrow, columnWide;        // x = left edge, y = width
+    public GameObject barsFigure, modesFigure, coverFigure, pairFigure, modeTableFigure;
+    public Image radioImage, modesRadio, pairA, pairB;
+    public TMP_Text pairCaptionA, pairCaptionB, pairText;
     public Bar aileron, pitch, rudder, throttle;
     public TMP_Text modeLabel;
     public Image[] modeCells = new Image[6];       // index = (SD ? 3 : 0) + SB, the same order as the flight modes
@@ -151,25 +156,37 @@ public class StartingGuide : MonoBehaviour
 
         if (counter != null) counter.text = (Index + 1) + " / " + slides.Length;
         if (progressFill != null) progressFill.anchorMax = new Vector2((Index + 1f) / slides.Length, 1f);
-        if (instruction != null) instruction.text = s.instruction;
+        bool pair = s.figure == Figure.Pair, wide = pair || s.figure == Figure.ModeTable;
+        bool under = pair && string.IsNullOrEmpty(s.captionA);      // the text runs under both drawings
+        if (instruction != null) instruction.text = under ? "" : s.instruction;
+        if (leftColumn != null)
+        {
+            Vector2 c = wide ? columnWide : columnNarrow;
+            leftColumn.anchoredPosition = new Vector2(c.x, leftColumn.anchoredPosition.y);
+            leftColumn.sizeDelta = new Vector2(c.y, leftColumn.sizeDelta.y);
+        }
+        if (coverFigure != null) coverFigure.SetActive(s.figure == Figure.Cover);
+        if (modeTableFigure != null) modeTableFigure.SetActive(s.figure == Figure.ModeTable);
+        if (pairFigure != null) pairFigure.SetActive(pair);
+        if (pair)
+        {
+            if (pairA != null) pairA.sprite = s.imageA;
+            if (pairB != null) pairB.sprite = s.imageB;
+            if (pairCaptionA != null) pairCaptionA.text = s.captionA;
+            if (pairCaptionB != null) pairCaptionB.text = s.captionB;
+            if (pairText != null) pairText.text = under ? s.instruction : "";
+        }
 
         if (barsFigure != null) barsFigure.SetActive(s.figure == Figure.Bars);
         if (modesFigure != null) modesFigure.SetActive(s.figure == Figure.Modes);
         if (radioImage != null && s.figure == Figure.Bars && s.radio != null) radioImage.sprite = s.radio;
         if (modesRadio != null && s.figure == Figure.Modes && s.radio != null) modesRadio.sprite = s.radio;
-        if (picture != null)
-        {
-            picture.sprite = s.image;
-            picture.gameObject.SetActive(s.figure == Figure.None && s.image != null);
-        }
         Colour(aileron, (s.lit & Lit.Aileron) != 0);
         Colour(pitch, (s.lit & Lit.Pitch) != 0);
         Colour(rudder, (s.lit & Lit.Rudder) != 0);
         Colour(throttle, (s.lit & Lit.Throttle) != 0);
-        foreach (Bar b in new[] { aileron, pitch, rudder, throttle })
-            if (b != null && b.target != null) b.target.gameObject.SetActive(false);
 
-        if (showPreview && !previewTried)
+        if (showPreview && !previewTried && s.UsesRadio)
         {
             previewTried = true;
             Canvas c = GetComponentInParent<Canvas>();
@@ -177,7 +194,7 @@ public class StartingGuide : MonoBehaviour
         }
         if (preview != null)
         {
-            preview.gameObject.SetActive(s.figure != Figure.None);
+            preview.gameObject.SetActive(s.UsesRadio);
             preview.ResetPose();
         }
         Refresh();
@@ -313,14 +330,6 @@ public class StartingGuide : MonoBehaviour
             case Check.Rudder: Seq(Sweep(rud), hold); break;
             case Check.Elevator: Seq(Sweep(up, true), hold); break;
             case Check.Aileron: Seq(Sweep(ail), hold); break;
-            case Check.Targets:
-                ShowTargets();
-                bool t = step == 0 ? mid && up > 0.7f
-                       : step == 1 ? rud > 0.7f && ail < -0.7f
-                       : mid && Mathf.Abs(ail) < 0.15f && Mathf.Abs(up) < 0.15f && Mathf.Abs(rud) < 0.15f;
-                Seq(t, 0.5f);
-                if (step >= ticked.Length) ShowTargets();
-                break;
             case Check.Modes:
                 if (mode != lastMode) { heldFor = 0f; lastMode = mode; }   // each mode must be held on its own
                 if (mode >= 0 && Held(true, hold)) modesSeen |= 1 << mode;
@@ -347,25 +356,6 @@ public class StartingGuide : MonoBehaviour
         return Mathf.Abs(v) < centre;
     }
 
-    // Red marks on the bars for the current target of the both-sticks slide.
-    void ShowTargets()
-    {
-        Mark(throttle, step == 0 || step == 2 ? 0.5f : -1f);
-        Mark(pitch, step == 0 ? 1f : step == 2 ? 0.5f : -1f);
-        Mark(rudder, step == 1 ? 1f : step == 2 ? 0.5f : -1f);
-        Mark(aileron, step == 1 ? 0f : step == 2 ? 0.5f : -1f);
-    }
-
-    void Mark(Bar b, float v01)
-    {
-        if (b == null || b.target == null) return;
-        bool on = v01 >= 0f && step < ticked.Length;
-        b.target.gameObject.SetActive(on);
-        if (!on) return;
-        b.target.anchorMin = b.vertical ? new Vector2(0f, v01) : new Vector2(v01, 0f);
-        b.target.anchorMax = b.vertical ? new Vector2(1f, v01) : new Vector2(v01, 1f);
-    }
-
     void Refresh()
     {
         Slide s = slides[Index];
@@ -381,7 +371,7 @@ public class StartingGuide : MonoBehaviour
                     string line = (i + 1) + ". " + s.tasks[i];
                     t += "\n" + (done ? "<alpha=#66><s>" + line + "</s><alpha=#FF>" : line);
                 }
-                if (unlocked[Index] && s.check != Check.None) t += "\n\n" + Hi + "Well done. Press Next (B)." + End;
+                if (unlocked[Index] && s.check != Check.None) t += "\n\n" + Hi + (Index < slides.Length - 1 ? "Well done. Press Next (B)." : "You are ready. Press Finish guide (X).") + End;
             }
             if (tasks.text != t) tasks.text = t;
         }
@@ -389,69 +379,66 @@ public class StartingGuide : MonoBehaviour
         if (nextButton != null) nextButton.interactable = Index < slides.Length - 1 && unlocked[Index];
     }
 
-    // Part 1 follows the Figma frames starting-guide-1 to 8; Part 2 keeps the first-flight text until it is redone.
-    public static Slide[] DefaultSlides(Sprite both, Sprite left, Sprite right, Sprite arm, Sprite switches)
+    // The 13 slides of the report's table 3.4. art(name) gives the sprite Assets/UI/Guide/<name>.png.
+    public static Slide[] DefaultSlides(Func<string, Sprite> art)
     {
+        const string Vtol = "<color=#EAAD58><b>", Wing = "<color=#24D9CA><b>", E = "</b></color>";   // the colours of the drawings
+        Sprite both = art("Radio_Both"), left = art("Radio_Left"), right = art("Radio_Right");
         return new[]
         {
+            new Slide { figure = Figure.Cover,
+                instruction = "<b>Welcome, pilot!</b>\nQuadplanes map land, inspect power lines and carry medicine to places that are hard to reach. " +
+                              "They need operators who can fly them safely. This program trains you to be one.\n\n" +
+                              "<i><b>" + Hi + "Your journey:" + End + "</b></i>\n" +
+                              "1. <b>Pre-test:</b> a first mission, to see where you start.\n" +
+                              "2. <b>Level 1 to 5:</b> practice, one skill at a time.\n" +
+                              "3. <b>Post-test:</b> the mission again, to see how much you improved.\n\n" +
+                              "First, get to know your aircraft and your radio." },
+            new Slide { figure = Figure.Pair, imageA = art("Plane_Vtol"), imageB = art("Plane_Fixed"),
+                instruction = "A quadplane is two aircraft in one. In " + Vtol + "VTOL flight" + E + " four lift motors carry it, so it takes off, hovers and lands " +
+                              "like a drone. In " + Wing + "fixed-wing flight" + E + " the rear motor pushes it forward and the wings carry it: faster and further. " +
+                              "Changing from one to the other is called <b>transition</b>." },
+            new Slide { figure = Figure.ModeTable,
+                instruction = "You will use six flight modes. They differ in how much the autopilot does for you. " +
+                              Hi + "Filled" + End + ": the autopilot takes care of it. Empty: it is up to you." },
+            new Slide { figure = Figure.Pair, imageA = art("Mode_Qloiter"), imageB = art("Mode_Qhover"),
+                captionA = "<b>" + Hi + "QLOITER" + End + "</b>\nHolds position and height by itself. Let go of the sticks and it stays where it is. The easiest mode.",
+                captionB = "<b>" + Hi + "QHOVER" + End + "</b>\nHolds only the height. You control where it goes, and the wind can push it away." },
+            new Slide { figure = Figure.Pair, imageA = art("Mode_Qstabilize"), imageB = art("Mode_Fbwa"),
+                captionA = "<b>" + Hi + "QSTABILIZE" + End + "</b> (VTOL)\nKeeps roll and pitch steady, nothing more. You control height and position yourself.",
+                captionB = "<b>" + Hi + "FBWA" + End + "</b> (fixed-wing)\nKeeps roll and pitch steady and never tilts past a set limit. You control the speed." },
+            new Slide { figure = Figure.Pair, imageA = art("Mode_Qland"), imageB = art("Mode_Qrtl"),
+                captionA = "<b>" + Hi + "QLAND" + End + "</b>\nLands straight down, right where it is. Check that the ground below is clear.",
+                captionB = "<b>" + Hi + "QRTL" + End + "</b>\nFlies back to the home point and lands. Use it when you can no longer tell which way the aircraft points." },
             new Slide { check = Check.Edges, figure = Figure.Bars, lit = Lit.All, radio = both,
-                instruction = "This is the RadioMaster Pocket. It has two sticks, and each stick moves in two directions:\nup/down and left/right.",
+                instruction = "This is your radio, the <b>RadioMaster Pocket</b>. Each stick controls two things:\n" +
+                              "<b>Left:</b> throttle (up/down), rudder (left/right).\n<b>Right:</b> elevator (up/down), aileron (left/right).",
                 tasks = new[] { "Move the left stick to all four edges.", "Move the right stick to all four edges." } },
             new Slide { check = Check.Throttle, figure = Figure.Bars, lit = Lit.Throttle, radio = left,
-                instruction = "Throttle sets the power. Push the left stick fully up, then pull it fully down. Notice it does not spring back.",
+                instruction = "<b>Throttle</b> sets the motor power. In VTOL modes it makes the aircraft climb or descend. In FBWA it drives the rear motor: " +
+                              "more throttle, more speed. This stick does not spring back.",
                 tasks = new[] { "Throttle fully up.", "Throttle fully down.", "Throttle to the middle and let go." } },
             new Slide { check = Check.Rudder, figure = Figure.Bars, lit = Lit.Rudder, radio = left,
-                instruction = "Rudder turns the nose. Push the left stick fully left, then fully right, then let it come back to the center.",
+                instruction = "<b>Rudder</b> turns the nose left or right (yaw). In VTOL modes the aircraft turns on the spot. " +
+                              "In FBWA the rudder on the tail helps to keep turns smooth.",
                 tasks = new[] { "Rudder fully left.", "Rudder fully right.", "Rudder centered." } },
             new Slide { check = Check.Elevator, figure = Figure.Bars, lit = Lit.Pitch, radio = right,
-                instruction = "Elevator tilts the nose. Push the right stick fully forward, then pull it fully back, then let it center.",
+                instruction = "<b>Elevator</b> tilts the nose (pitch). In VTOL modes, stick forward flies forward and stick back flies backward. " +
+                              "In FBWA, stick forward lowers the nose to descend and stick back raises it to climb.",
                 tasks = new[] { "Elevator forward (stick up).", "Elevator back (stick down).", "Elevator centered." } },
             new Slide { check = Check.Aileron, figure = Figure.Bars, lit = Lit.Aileron, radio = right,
-                instruction = "Aileron tilts the wings. Push the right stick fully left, then fully right, then let it center.",
+                instruction = "<b>Aileron</b> tilts the aircraft left or right (roll). In VTOL modes it slides to that side. In FBWA the wings bank and the aircraft turns.",
                 tasks = new[] { "Aileron fully left.", "Aileron fully right.", "Aileron centered." } },
-            new Slide { check = Check.Targets, figure = Figure.Bars, lit = Lit.All, radio = both,
-                instruction = "Pilots use both sticks at once. Follow the targets: move each bar to its red mark.",
-                tasks = new[] { "Target 1: throttle middle, right stick forward.", "Target 2: rudder right, right stick left.",
-                                "Target 3: both sticks centered, throttle middle." } },
-            new Slide { check = Check.Modes, figure = Figure.Modes, radio = switches,
-                instruction = "SD chooses fly (up) or recover (down). SB picks one of three modes in each. Try every mode, then come back to SD up, SB up: QLOITER, the easiest mode.",
+            new Slide { check = Check.Modes, figure = Figure.Modes, radio = art("Radio_Switches"),
+                instruction = "Two switches choose the flight mode. <b>SD</b> (two positions) picks the column of the table, <b>SB</b> (three positions) picks the row. " +
+                              "Try every mode, then go back to QLOITER.",
                 tasks = new[] { "QLOITER (SD up, SB up).", "QHOVER (SD up, SB middle).", "FBWA (SD up, SB down).",
                                 "QLAND (SD down, SB up).", "QRTL (SD down, SB middle).", "QSTABILIZE (SD down, SB down).",
                                 "Back to QLOITER." } },
-            new Slide { check = Check.Arming, figure = Figure.Bars, lit = Lit.Rudder, radio = arm,
-                instruction = "The motors only spin when the aircraft is armed. Throttle fully down, then hold the left stick fully right for 2 seconds to arm. Then hold it fully left for 2 seconds to disarm.",
+            new Slide { check = Check.Arming, figure = Figure.Bars, lit = Lit.Rudder, radio = art("Radio_Arm"),
+                instruction = "The motors only run when the aircraft is <b>armed</b>. To arm, hold the left stick in the bottom right corner " +
+                              "(throttle down, rudder right) for 2 seconds. To <b>disarm</b>, hold it in the bottom left corner.",
                 tasks = new[] { "Throttle fully down.", "Hold rudder right 2 s: armed.", "Hold rudder left 2 s: disarmed." } },
-
-            new Slide { instruction = "<b>First flight: get ready</b>\n\n" +
-                "1. Check the menu board says " + Hi + "SIMULATOR: connected" + End + ".\n" +
-                "2. Set " + Hi + "SD up" + End + " and " + Hi + "SB up" + End + ": QLOITER, the easiest mode.\n" +
-                "3. Throttle " + Hi + "fully down" + End + ".\n" +
-                "4. Stand behind the aircraft so its nose points away from you: then left is left and right is right." },
-            new Slide { instruction = "<b>Step 1: arm</b>\n\n" +
-                "Throttle fully down, hold rudder fully right for about 2 seconds.\n\n" +
-                "Let go of the rudder when the board shows " + Hi + "ARMED" + End + ".\n\n" +
-                "Nothing happens? Check the throttle is all the way down and the mode is QLOITER." },
-            new Slide { instruction = "<b>Step 2: take off</b>\n\n" +
-                "Raise the throttle slowly " + Hi + "above the middle" + End + ". The aircraft lifts off and climbs.\n\n" +
-                "At about 5 metres bring the throttle " + Hi + "back to the middle" + End + ": it stops and holds that height.\n\n" +
-                "Keep the right stick centred while you climb." },
-            new Slide { instruction = "<b>Step 3: hover and turn</b>\n\n" +
-                "Hands off the right stick: in QLOITER the aircraft holds its place by itself.\n\n" +
-                "Give a little rudder to turn the nose, then let go. Turn it all the way round and back.\n\n" +
-                "Small, slow inputs. Watch the aircraft, not the sticks." },
-            new Slide { instruction = "<b>Step 4: move around</b>\n\n" +
-                "Push the right stick a little " + Hi + "forward" + End + ": the aircraft flies forward. Let go: it stops.\n\n" +
-                "Try backwards, left and right the same way.\n\n" +
-                "When the nose points at you, left and right are swapped: turn it back with the rudder if that confuses you." },
-            new Slide { instruction = "<b>Step 5: land</b>\n\n" +
-                "Fly back over the pad and let go of the right stick.\n\n" +
-                "Lower the throttle " + Hi + "a little below the middle" + End + ": the aircraft comes down slowly. " +
-                "Or switch " + Hi + "SD down, SB up" + End + " (QLAND) and it lands by itself.\n\n" +
-                "On the ground: throttle fully down, then rudder left for 2 seconds to disarm." },
-            new Slide { instruction = "<b>If something goes wrong</b>\n\n" +
-                Hi + "Lost or scared?" + End + " Switch SD down, SB middle (QRTL): the aircraft flies home and lands by itself.\n\n" +
-                "Going down too fast? Throttle back to the middle.\n\n" +
-                "Ready for more? Press Finish guide and choose " + Hi + "Level mode" + End + ": level 1 starts with this flight." },
         };
     }
 }
