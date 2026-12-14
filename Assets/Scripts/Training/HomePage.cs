@@ -121,13 +121,14 @@ public class HomePage : MonoBehaviour
     {
         if (levelsPage == null || !levelsPage.activeSelf || Time.unscaledTime < nextRefresh) return;
         nextRefresh = Time.unscaledTime + 0.5f;
+        string mission = "  (" + UserTest.MissionLabel(UserTest.Participant) + ")";     // also locks the levels again for a new participant
         for (int i = 0; i < levelButtons.Count; i++)
         {
             int lvl = i + 1;
             bool open = session == null || session.Unlocked(lvl);
             levelButtons[i].interactable = open;
             levelButtons[i].GetComponentInChildren<TMP_Text>().text = Title(lvl) +
-                (lvl == LevelSession.MissionLevel ? "  (pre-test / post-test)" :
+                (lvl == LevelSession.MissionLevel ? mission :
                  LevelSession.Passed(lvl) ? "  (passed)" : open ? "" : "  (pass level " + (lvl - 1) + " first)");
         }
     }

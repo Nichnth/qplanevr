@@ -216,9 +216,12 @@ public class RcLink : MonoBehaviour
         }
     }
 
+    float nextText;
+
     void Update()
     {
-        if (statusText == null) return;
+        if (statusText == null || Time.unscaledTime < nextText) return;
+        nextText = Time.unscaledTime + 0.2f;      // 5 Hz: rebuilding the text every frame cost several ms
         var sb = new StringBuilder();
         sb.Append(LinkUp ? (armed ? "ARMED" : "DISARMED") : "NO LINK");
         sb.Append("  ").Append(ModeName(customMode));

@@ -158,7 +158,7 @@ public static class HomePageBuilder
     // Positions below are the design's px, measured from the frame's top-left corner.
     const string GuideArt = "Assets/UI/Guide/";
     const float FrameW = 647f, FrameH = 403f;
-    static readonly Color Red = new Color32(237, 82, 90, 255);          // #ED525A
+    static readonly Color Red = new Color32(255, 160, 165, 255);          // #FFA0A5
     static readonly Color Clear = new Color(0f, 0f, 0f, 0f);
 
     // ---- Main page (Figma Design-Page, main-menu-panel, 647 x 407 px) ----

@@ -171,7 +171,7 @@ public class DebriefPanel : MonoBehaviour, IClosable
         {
             bool pass = r.state == RunState.Passed;
             header.text = r.title;
-            resultText.text = (pass ? "<color=#4CE066>PASSED</color>" : "<color=#FF5A4A>NOT PASSED</color>") +
+            resultText.text = (pass ? "<color=#4CE066>PASSED</color>" : "<color=#FFA0A5>NOT PASSED</color>") +
                               "   Score " + Mathf.RoundToInt(r.score) + " / 100   " + Clock(r.seconds);
             if (advice.Length > 0) sb.Append(advice).Append("\n\n");
             else if (!pass) sb.Append(r.reason).Append("\n\n");
@@ -186,7 +186,7 @@ public class DebriefPanel : MonoBehaviour, IClosable
                 string unit = ScoreItem.Unit(l.metric);
                 sb.Append(shownCount).Append(". ").Append(ScoreItem.Label(l.metric)).Append(": ")
                   .Append(l.valid ? l.value.ToString("0.0") + (unit.Length > 0 ? " " + unit : "") : "not reached")
-                  .Append("  <color=#FF8A70>-").Append(l.lost.ToString("0.0")).Append("</color>\n")
+                  .Append("  <color=#FFB3A0>-").Append(l.lost.ToString("0.0")).Append("</color>\n")
                   .Append("    good ").Append(l.good.ToString("0.##")).Append(", bad ").Append(l.bad.ToString("0.##"))
                   .Append(unit.Length > 0 ? " " + unit : "").Append('\n');
             }

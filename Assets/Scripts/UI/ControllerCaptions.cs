@@ -151,7 +151,7 @@ public class ControllerCaptions : MonoBehaviour
         get { RcInput r = RcInput.Current; return r != null && (r.Connected || r.Calibrating); }
     }
 
-    const string K = "<color=#ED525A><b>", E = "</b></color>  ";
+    const string K = "<color=#FFA0A5><b>", E = "</b></color>  ";
 
     string LeftText()
     {

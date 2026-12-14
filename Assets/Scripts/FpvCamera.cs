@@ -15,6 +15,7 @@ public class FpvCamera : MonoBehaviour
     public RawImage target;             // RawImage on the panel
     public int width = 480, height = 360;
     public int everyNFrames = 2;        // 2 = 36 Hz at 72 fps
+    public float maxHz = 24f;           // upper limit as well, so a fast headset does not spend extra frame time here
     public float verticalFov = 60f;
     public int Rendered { get; private set; }
 
@@ -59,10 +60,16 @@ public class FpvCamera : MonoBehaviour
     void OnEnable() { StartCoroutine(RenderLoop()); }
     void OnDisable() { StopAllCoroutines(); }       // avoids a second loop after disable/enable
 
-    bool Due()
+    float nextDue;
+
+    bool Due()     // called once per frame
     {
         bool visible = panel == null || panel.activeInHierarchy;
-        return visible && Time.frameCount % Mathf.Max(1, everyNFrames) == 0;
+        if (!visible || Time.frameCount % Mathf.Max(1, everyNFrames) != 0) return false;
+        float now = Time.unscaledTime, period = 1f / Mathf.Max(1f, maxHz);
+        if (now < nextDue - 0.002f) return false;       // 2 ms of slack for frame-time jitter
+        nextDue = Mathf.Max(nextDue + period, now);     // keeps the average rate, no catching up after a stall
+        return true;
     }
 
     IEnumerator RenderLoop()

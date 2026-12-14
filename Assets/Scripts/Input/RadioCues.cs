@@ -19,7 +19,7 @@ public class RadioCues : MonoBehaviour
     public float cardWidthMm = 170f, cardGapM = 0.012f;   // step card above the top edge
     public static bool Preview;
     public static Transform FaceTarget;   // editor preview render: the card faces this camera instead of the main one           // Tools > Radio > Preview step arrows: sample cues on every part, for checking
-    static readonly Color Red = new Color32(237, 82, 90, 255);
+    static readonly Color Red = new Color32(255, 160, 165, 255);
 
     HandheldRadio radio;
     ScenarioRunner runner;
@@ -178,7 +178,7 @@ public class RadioCues : MonoBehaviour
             body = "The level starts by itself when SITL is connected.";
         }
         if (title.Length > 0 && Time.unscaledTime < warningUntil && warning.Length > 0)
-            body += "\n<color=#ED525A><b>" + warning + "</b></color>";
+            body += "\n<color=#FFA0A5><b>" + warning + "</b></color>";
 
         bool on = title.Length > 0;
         if (card.gameObject.activeSelf != on) card.gameObject.SetActive(on);

@@ -72,7 +72,7 @@ public class FpvHud : MonoBehaviour
         {
             string v = (s.batteryMv / 1000f).ToString("0.0", Inv) + "V";
             batteryText.text = s.batteryPct >= 0 ? v + " " + s.batteryPct + "%" : v;
-            batteryText.color = s.batteryPct >= 0 && s.batteryPct < lowBatteryPercent ? Color.red : Color.white;
+            batteryText.color = s.batteryPct >= 0 && s.batteryPct < lowBatteryPercent ? new Color(1f, 0.63f, 0.65f) : Color.white;
         }
 
         string alt = s.hasPosition ? (s.position.relAltMm / 1000f).ToString("0.0", Inv) : "--";

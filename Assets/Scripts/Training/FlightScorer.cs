@@ -311,8 +311,12 @@ public class FlightScorer : MonoBehaviour
                  .Append(l.sub.ToString("F3", ci)).Append(',').Append(l.lost.ToString("F2", ci)).Append('\n');
             File.WriteAllText(Path.Combine(Folder, baseName + "_score.csv"), s.ToString());
 
+            string who = UserTest.Participant;
+            try { UserTest.Append(r, who); }
+            catch (Exception e) { Debug.LogError("UserTest: flights.csv was not updated (is it open in Excel?): " + e.Message + " Run: " + baseName); }
+
             AttemptHistory h = LoadHistory();
-            h.attempts.Add(new AttemptRecord { when = r.when, level = r.level, passed = r.state == RunState.Passed, score = r.score, seconds = r.seconds, reason = r.reason });
+            h.attempts.Add(new AttemptRecord { when = r.when, level = r.level, passed = r.state == RunState.Passed, score = r.score, seconds = r.seconds, reason = r.reason, participant = who });
             File.WriteAllText(Path.Combine(Folder, "history.json"), JsonUtility.ToJson(h, true));
         }
         catch (Exception e) { Debug.LogWarning("FlightScorer: could not save the run: " + e.Message); }
@@ -329,12 +333,13 @@ public class FlightScorer : MonoBehaviour
         return new AttemptHistory();
     }
 
-    // The newest attempts of one level, newest first.
+    // The newest attempts of one level by the current participant, newest first.
     public static List<AttemptRecord> Recent(int level, int count)
     {
         var all = LoadHistory().attempts;
         var list = new List<AttemptRecord>();
-        for (int i = all.Count - 1; i >= 0 && list.Count < count; i--) if (all[i].level == level) list.Add(all[i]);
+        string who = UserTest.Participant;
+        for (int i = all.Count - 1; i >= 0 && list.Count < count; i--) if (all[i].level == level && (who.Length == 0 || all[i].participant == who)) list.Add(all[i]);
         return list;
     }
 }
@@ -373,6 +378,7 @@ public class AttemptRecord
     public bool passed;
     public float score, seconds;
     public string reason;
+    public string participant = "";            // user-test code (UserTest), empty outside a user test
 }
 
 [Serializable]

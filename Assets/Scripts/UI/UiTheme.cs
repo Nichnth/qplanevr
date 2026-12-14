@@ -29,12 +29,12 @@ public class UiTheme : ScriptableObject
     public float splitAboveBaseline = 0.4f;
 
     [Header("Buttons")]
-    public Color button = new Color32(237, 82, 90, 255);         // #ED525A
-    public Color buttonLower = new Color32(217, 36, 99, 255);    // #D92463
-    public Color buttonHover = new Color32(243, 57, 68, 255);        // #F33944
-    public Color buttonHoverLower = new Color32(230, 27, 73, 255);   // #E61B49
-    public Color buttonPressed = new Color32(217, 36, 99, 255);
-    public Color buttonPressedLower = new Color32(150, 20, 70, 255);
+    public Color button = new Color32(255, 160, 165, 255);         // #FFA0A5
+    public Color buttonLower = new Color32(255, 130, 146, 255);    // #FF8292
+    public Color buttonHover = new Color32(255, 196, 199, 255);        // #FFC4C7
+    public Color buttonHoverLower = new Color32(255, 165, 174, 255);   // #FFA5AE
+    public Color buttonPressed = new Color32(255, 130, 146, 255);
+    public Color buttonPressedLower = new Color32(232, 99, 122, 255);
     public Color buttonDisabled = new Color32(190, 190, 190, 255);
     public Color buttonDisabledLower = new Color32(150, 150, 150, 255);
 

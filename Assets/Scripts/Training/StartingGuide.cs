@@ -58,7 +58,7 @@ public class StartingGuide : MonoBehaviour
     public Button prevButton, nextButton, finishButton;
 
     [Header("Look")]
-    public Color red = new Color32(237, 82, 90, 255);        // #ED525A
+    public Color red = new Color32(255, 160, 165, 255);        // #FFA0A5
     public Color lit = Color.white;
     public Color dim = new Color(1f, 1f, 1f, 0.25f);
     public Color cellLit = new Color32(237, 82, 90, 150);
@@ -91,7 +91,7 @@ public class StartingGuide : MonoBehaviour
     GuidePreview preview;
     bool previewTried;
 
-    public const string Hi = "<color=#ED525A>", End = "</color>";
+    public const string Hi = "<color=#FFA0A5>", End = "</color>";
     static readonly string[] ModeHelp =
     {
         "Hover: holds height and position by itself.", "Hover: holds height, drifts with the wind.",

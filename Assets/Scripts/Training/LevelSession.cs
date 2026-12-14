@@ -58,7 +58,9 @@ public class LevelSession : MonoBehaviour
     }
 
     [ContextMenu("Forget level progress (testing)")]
-    void ForgetProgress()
+    void ForgetProgress() { ForgetAll(); }
+
+    public static void ForgetAll()
     {
         for (int i = 1; i <= LevelCount; i++) PlayerPrefs.DeleteKey("level_passed_" + i);
         PlayerPrefs.Save();
