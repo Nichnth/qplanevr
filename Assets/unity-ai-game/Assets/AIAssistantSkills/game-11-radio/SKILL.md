@@ -47,7 +47,7 @@ Do: on the `VRSIM` model's **MIXES** page, one mix per channel, weight 100, no c
 | Channel | Source | What it is for |
 | --- | --- | --- |
 | CH1 to CH4 | the four sticks (already there) | roll, pitch, throttle, yaw, in the radio's own order |
-| CH5 | SA (2 positions, left shoulder) | arm / disarm |
+| CH5 | not used | |
 | CH6 | SB (3 positions) | mode switch |
 | CH7 | SC (3 positions) | spare |
 | CH8 | SD (2 positions, right shoulder) | mode set "fly" / "recover" |
@@ -55,7 +55,7 @@ Do: on the `VRSIM` model's **MIXES** page, one mix per channel, weight 100, no c
 
 To add a mix: highlight the CH line, long-press the wheel, edit, set **Source** (move the switch while the Source field is selected and EdgeTX picks it), exit with RTN. Write down the stick order of CH1 to CH4 (for example Ail, Ele, Thr, Rud).
 
-Expect: on the radio's channel monitor every channel moves with its control; SB and SC give three positions, SA and SD two.
+Expect: on the radio's channel monitor every channel moves with its control; SB and SC give three positions, SD two.
 
 If it fails: a bar does not move: re-edit the mix and move the control while Source is selected.
 
@@ -78,7 +78,7 @@ If it fails:
 Do:
 1. Radio plugged in. On `RC`, enable **Rc Input**. On `Radio`, disable **Virtual Radio Link** (only one source may feed `RcLink`).
 2. Play (SITL not needed). Right-click the **Rc Input** header > **Log controls**. The Console lists every axis of the radio as `name = value`.
-3. Move one control at a time and run **Log controls** again; note which name changes. Do this for the four sticks, SA, SB and SD.
+3. Move one control at a time and run **Log controls** again; note which name changes. Do this for the four sticks, SB and SD.
 4. For SE (a button, not listed by Log controls): `Window > Analysis > Input Debugger`, double-click the radio device, press SE and note the control that changes (for example `button1` or `trigger`).
 
 Expect: a list such as `stick/x`, `stick/y`, `z`, `rx`, `ry`, `rz`, `slider`... with one name per stick and switch, and one button name for SE.
@@ -90,8 +90,8 @@ If it fails:
 ## Step 11.6: Configure and calibrate (CHECK, then YOU)
 
 Do:
-1. Stop Play. On **Rc Input**, `Cfg`: type the control names from 11.5 into `Roll`, `Pitch`, `Throttle`, `Yaw` > `Control`, and `Arm Switch` (SA), `Mode Switch 3` (SB), `Mode Switch 2` (SD) > `Control`.
-2. Play. Right-click Rc Input > **Start calibration**. Move both sticks into every corner twice; flip SA, SB, SD through every position. Release roll, pitch and yaw to the centre. **End calibration**. (It saves the calibration on this PC; it survives leaving Play mode.)
+1. Stop Play. On **Rc Input**, `Cfg`: type the control names from 11.5 into `Roll`, `Pitch`, `Throttle`, `Yaw` > `Control`, and `Mode Switch 3` (SB), `Mode Switch 2` (SD) > `Control`.
+2. Play. Right-click Rc Input > **Start calibration**. Move both sticks into every corner twice; flip SB and SD through every position. Release roll, pitch and yaw to the centre. **End calibration**. (It saves the calibration on this PC; it survives leaving Play mode.)
 3. Start SITL (stage 10 step 10.7 command). In the MAVProxy prompt: `graph RC_CHANNELS.chan1_raw RC_CHANNELS.chan2_raw RC_CHANNELS.chan3_raw RC_CHANNELS.chan4_raw` (or watch the RC line on the debug panel).
 4. Move one stick at a time:
 
@@ -103,7 +103,7 @@ Do:
 | Pitch stick back | channel 2 only | settled by flying in step 11.7 |
 
 5. Wrong channel: swap the control names. Wrong direction: tick `Reversed` on that axis. Then calibrate again.
-6. Switches: the RC line's `arm` must read 1000 with SA in the position you want as "disarmed". `slot` must count 1, 2, 3 as SB goes up to down with SD in "fly", and 4, 5, 6 with SD in "recover". Use `Reversed` inside `Arm Switch`, `Mode Switch 3`, `Mode Switch 2`, then calibrate again.
+6. Switches: the RC line's `slot` must count 1, 2, 3 as SB goes up to down with SD in "fly", and 4, 5, 6 with SD in "recover". Use `Reversed` inside `Mode Switch 3` and `Mode Switch 2`, then calibrate again.
 7. To keep the values in the scene too: in Play mode right-click Rc Input > Copy Component; after stopping, Paste Component Values. Save the scene.
 
 Expect: centred sticks read 1500 (within 2), the ends reach 1000 and 2000, throttle down reads 1000, and the tables hold.
@@ -111,20 +111,19 @@ Expect: centred sticks read 1500 (within 2), the ends reach 1000 and 2000, throt
 If it fails:
 1. Ends stop short (for example 1080 to 1920): calibrate again, moving slowly into the corners.
 2. Centre jitters 1498 to 1502: `Deadband` 0.05.
-3. `arm` stays 1000 with SA high: the app waits to see SA low once after start (safety). Flip SA low, then high.
-4. `RADIO: control '...' missing`: a name is mistyped. Copy it from the Console. Old names come back after a restart: right-click > **Forget saved configuration**, then set the names again.
+3. `RADIO: control '...' missing`: a name is mistyped. Copy it from the Console. Old names come back after a restart: right-click > **Forget saved configuration**, then set the names again.
 
 ## Step 11.7: Arm, modes, fly (YOU)
 
 Do, SITL running, Play, headset on:
-1. SD "fly", SB up (QLOITER), throttle fully down. Wait until no new `PreArm` lines appear for a few seconds. Flip SA to armed. Flip it back to disarm. Arm again.
+1. SD "fly", SB up (QLOITER), throttle fully down. Wait until no new `PreArm` lines appear for a few seconds. Hold the yaw stick fully right until it arms. Hold it fully left to disarm. Arm again.
 2. Disarmed on the ground: move SB and SD through all six combinations and watch the mode name.
-3. Fly: QLOITER, climb to 20 m, throttle to the middle, small roll/pitch/yaw inputs. **Pull the pitch stick back: the aircraft must move backwards (nose up).** SB middle (QHOVER). Climb to 50 m. SB down (FBWA), throttle three quarters, one wide circuit home. SB middle (back-transition). SD down with SB middle (QRTL), or QLAND overhead. After touchdown, SA to disarmed.
+3. Fly: QLOITER, climb to 20 m, throttle to the middle, small roll/pitch/yaw inputs. **Pull the pitch stick back: the aircraft must move backwards (nose up).** SB middle (QHOVER). Climb to 50 m. SB down (FBWA), throttle three quarters, one wide circuit home. SB middle (back-transition). SD down with SB middle (QRTL), or QLAND overhead. After touchdown, throttle down and yaw left to disarm.
 
-Expect: `ARMED` within a second of SA; the mode name follows the mode table within about a second; the flight completes and ends disarmed. No MAVProxy command needed.
+Expect: `ARMED` after 2 to 3 s of yaw right; the mode name follows the mode table within about a second; the flight completes and ends disarmed. No MAVProxy command needed.
 
 If it fails:
-1. Arming refused: read the newest status lines; throttle not at 1000 (recalibrate), mode QLAND/QRTL (arming is refused there), SITL under a minute old, or `arm` not reaching 2000.
+1. Arming refused: read the newest status lines; throttle not at 1000 (recalibrate), mode QLAND/QRTL (arming is refused there), SITL under a minute old, or yaw not reaching 2000 (recalibrate).
 2. `slot` changes but the mode does not: `FLTMODE_CH` or the slots are not loaded (stage 10 step 10.7). A MAVProxy `rc 8` override still active: `rc 8 0`.
 3. Pull back moves the aircraft forwards: tick `Reversed` on Pitch, calibrate again.
 4. The aircraft flips at takeoff: channels swapped or reversed. Disarm, redo 11.6.
@@ -137,7 +136,7 @@ Do, hovering in QLOITER at 20 m, each one once:
 2. Unplug the radio's USB cable for 10 s, plug it back.
 3. Quit Play mode in the air.
 
-Expect: in all three the RC line shows `RC OFF` within a quarter of a second (item 2: `RADIO: not found`), and about 1 s later SITL reports an RC failsafe and lands (QLAND). It never disarms in the air. After reconnecting, overrides resume; check SA before reconnecting, because an SA left in "armed" re-arms nothing but a low SA disarms on the ground.
+Expect: in all three the RC line shows `RC OFF` within a quarter of a second (item 2: `RADIO: not found`), and about 1 s later SITL reports an RC failsafe and lands (QLAND). It never disarms in the air. After reconnecting, overrides resume; keep the yaw stick centred while reconnecting.
 
 If it fails: `RC ON` continues after unplugging: Windows still lists the device with frozen values. Note it; the trainee must not unplug in flight. Disarm and fall: `SIM_RC_FAIL` is not 1 (stage 10 step 10.7).
 
@@ -176,7 +175,7 @@ SITL started with the stage 10 command; nothing typed into MAVProxy from item 2 
 | # | Test | Pass |
 | --- | --- | --- |
 | 1 | Start SITL, Play | `DISARMED`, a mode name, `RC ON` rising |
-| 2 | Arm with SA in QLOITER | `ARMED` |
+| 2 | Arm by stick in QLOITER | `ARMED` |
 | 3 | Take off to 20 m, hover 20 s | Height held within a few metres |
 | 4 | QHOVER, 50 m, FBWA circuit | Transition completes; mode names match the table |
 | 5 | Back-transition, QRTL or QLAND | Lands near home, disarms |

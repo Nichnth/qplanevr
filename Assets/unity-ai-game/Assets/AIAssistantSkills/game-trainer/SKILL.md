@@ -48,7 +48,7 @@ Everything lives in one scene, `Assets/Scenes/Game.unity`.
 - Units metres, metres per second, degrees. Unity x = East, y = Up, z = North; the world origin is the landing pad, which is the simulated home.
 - Home: latitude -35.363261, longitude 149.165230, altitude 584 m above sea level, take-off heading 353 degrees (the ArduPilot SITL location "CMAC").
 - Aircraft rotation: `Quaternion.Euler(-pitch, yaw, -roll)` with MAVLink signs (roll right wing down positive, pitch nose up positive, yaw clockwise from North). Aircraft root: +z nose, +x right wing, +y up.
-- RC channels: 1 roll, 2 pitch, 3 throttle, 4 yaw, 7 arm switch, 8 flight-mode slot. Flight-mode numbers: FBWA 5, QSTABILIZE 17, QHOVER 18, QLOITER 19, QLAND 20, QRTL 21.
+- RC channels: 1 roll, 2 pitch, 3 throttle, 4 yaw, 8 flight-mode slot (5 to 7 unused). Flight-mode numbers: FBWA 5, QSTABILIZE 17, QHOVER 18, QLOITER 19, QLAND 20, QRTL 21.
 - Folders: `Assets/Scripts/<Area>/` (`Mavlink`, `Input`, `GameSim`, `Training`, `Logging`), editor scripts in `Assets/Editor`, scenes in `Assets/Scenes`.
 - Code comments mention "Phase N" or "SITL": they refer to the later real-autopilot plan. Nothing needs looking up.
 - **Build And Run** means: Windows build profile, Unity builds `Builds\Game\Quadplane VR Trainer.exe` and starts it on the PC; with Link running it shows in the headset. Most tests use **Play** in the Editor with the headset in Link instead.
@@ -63,7 +63,7 @@ Everything lives in one scene, `Assets/Scenes/Game.unity`.
 | Left stick click | | Throttle to the middle (holds height in QLOITER and QHOVER) |
 | Left stick left/right | rudder | Yaw |
 | Right stick | aileron, elevator | Roll; pitch (forward = nose down) |
-| A, hold 0.5 s | SA | ARM / DISARM |
+| Left stick down + right / left, hold 2 s | throttle, rudder | ARM / DISARM |
 | Y / X | SB | Mode switch one position up / down |
 | Left grip | SD | Mode set "fly" (up) / "recover" (down) |
 | B | SE | How-to panel open / close |
@@ -77,7 +77,7 @@ Everything lives in one scene, `Assets/Scenes/Game.unity`.
 | up ("fly") | QLOITER | QHOVER | FBWA |
 | down ("recover") | QLAND | QRTL | QSTABILIZE |
 
-Editor keyboard (Game view focused): W/S throttle, A/D yaw, arrow keys right stick, Space (hold) = A, Q/E = SB up/down, R = SD, T = throttle to middle, H = how-to panel.
+Editor keyboard (Game view focused): W/S throttle, A/D yaw, arrow keys right stick, Q/E = SB up/down, R = SD, T = throttle to middle, H = how-to panel.
 
 ## How to work
 

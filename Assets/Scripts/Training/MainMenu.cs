@@ -145,7 +145,7 @@ public class MainMenu : MonoBehaviour
         if (Level > 0)
         {
             string lt = Title(Level);
-            if (titleText != null && titleText.text != lt) titleText.text = lt;
+            if (titleText != null) TitleFit.Set(titleText, lt, 12f);
             if (titleText == null) sb.Append(lt).Append('\n');
             sb.Append(Brief(Level));
             statusText.text = sb.ToString();
@@ -155,7 +155,7 @@ public class MainMenu : MonoBehaviour
         string title = Level == 0 ? "Free flight" : Title(Level);
         if (titleText != null)
         {
-            if (titleText.text != title) titleText.text = title;
+            TitleFit.Set(titleText, title, 12f);
             if (Level == 0) sb.Append(home != null ? "Fly as you like. Levels are on the home page.\n" : "Fly as you like, or choose a level.\n");
         }
         else if (Level == 0) sb.Append("FREE FLIGHT. Fly as you like, or choose a level.\n");

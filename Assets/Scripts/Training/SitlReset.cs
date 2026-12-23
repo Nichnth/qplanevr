@@ -38,7 +38,7 @@ public class SitlReset : MonoBehaviour
         }
         if (view.Current.armed)
         {
-            Status = "Disarm refused. Move SA to DISARM.";
+            Status = "Disarm refused. Hold the throttle fully down and the rudder fully left.";
             yield return Wait(30f, () => !view.Current.armed);
         }
 

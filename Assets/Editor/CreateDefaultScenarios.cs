@@ -66,9 +66,9 @@ public static class CreateDefaultScenarios
     {
         var o = Step("Arm the motors", ObjectiveKind.Arm, 30f, 0f,
             "Select " + FlightView.ModeName((uint)mode) + ": " + switches + ". The mode name shows on the banner below the panel. " +
-            "Pull the throttle stick fully down. Flip SA to ARM. The lift motors start to spin slowly.",
+            "Pull the throttle stick fully down. Then hold the rudder (left stick) fully right for 2 to 3 seconds, until the lift motors start to spin slowly.",
             "Nothing happens? Read the message line on the banner. Usual causes: the throttle is not fully down, the mode is wrong, " +
-            "or the simulator is still starting (wait 30 seconds). If SA was already at ARM, flip it to DISARM and back to ARM.");
+            "or the simulator is still starting (wait 30 seconds).");
         o.modes = new[] { mode };
         o.showVisual = false;
         return o;
@@ -92,8 +92,8 @@ public static class CreateDefaultScenarios
     static ScenarioObjective Disarm()
     {
         var o = Step("Disarm", ObjectiveKind.Disarm, 20f, 120f,
-            "Flip SA to DISARM. The motors stop. Well done.",
-            "If the motors have already stopped by themselves, still flip SA to DISARM, so that the next arming works.");
+            "Hold the throttle fully down and the rudder (left stick) fully left for 2 to 3 seconds, until the motors stop. Well done.",
+            "If the motors have already stopped by themselves, this step completes by itself.");
         o.showVisual = false;
         return o;
     }

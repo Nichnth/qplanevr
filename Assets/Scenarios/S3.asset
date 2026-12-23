@@ -40,15 +40,14 @@ MonoBehaviour:
     helpAfterSeconds: 45
     timeoutSeconds: 0
     howTo: 'Select QLOITER: SD up, SB up. Pull the throttle (left stick) fully down.
-      Then flip SA to ARM (hold A for half a second). The lift motors start to spin
-      slowly.
+      Then hold the rudder (left stick) fully right for 2 to 3 seconds, until the lift motors start to spin slowly.
 
 
-      Controller: hold A = SA (arm/disarm). Y / X = SB up / down.
+      Controller: Y / X = SB up / down.
       Tap the left grip = SD up/down; hold the left grip = QRTL.'
     hint: 'Nothing happens? Read the message line on the banner. Usual causes: the
       throttle is not fully down, the mode is wrong, or the simulator is still starting
-      (wait 30 seconds). If SA was already at ARM, flip it to DISARM and back.'
+      (wait 30 seconds).'
   - title: Climb to 30 m
     kind: 2
     modes: 13000000
@@ -199,8 +198,7 @@ MonoBehaviour:
     showVisual: 0
     helpAfterSeconds: 45
     timeoutSeconds: 0
-    howTo: The aircraft is on the ground. Flip SA to DISARM (hold A for half a second).
-      The motors stop.
+    howTo: The aircraft is on the ground. Hold the throttle fully down and the rudder (left stick) fully left for 2 to 3 seconds, until the motors stop.
     hint: Already disarmed by the autopilot after landing? Then this step completes
       by itself.
   limits:

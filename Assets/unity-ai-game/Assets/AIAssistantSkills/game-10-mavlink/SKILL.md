@@ -133,12 +133,11 @@ FLTMODE3 5
 FLTMODE4 20
 FLTMODE5 21
 FLTMODE6 17
-RC7_OPTION 153
 SIM_RC_FAIL 1
 ```
 
    - `FLTMODE_CH 8`, `FLTMODE1..6`: channel 8 picks one of six modes: 1 QLOITER, 2 QHOVER, 3 FBWA, 4 QLAND, 5 QRTL, 6 QSTABILIZE. That is the controller mode table.
-   - `RC7_OPTION 153`: channel 7 is the arm/disarm switch (high arms, low disarms).
+   - Arming needs no parameter: ArduPlane arms by rudder (throttle down, yaw right) and disarms with yaw left after landing.
    - `SIM_RC_FAIL 1`: SITL's built-in fake receiver sends nothing. When the game stops sending (pause, quit, crash), SITL declares an RC failsafe and lands (QLAND) instead of falling back to fake stick values that would disarm the aircraft in the air.
 2. Stop SITL (Ctrl+C) and start it with the file. `/mnt/c/...` is how WSL sees `C:\`:
 
@@ -152,7 +151,6 @@ sim_vehicle.py -v ArduPlane -f quadplane -L CMAC --console --map --no-wsl2-netwo
 
 ```
 param show FLTMODE*
-param show RC7_OPTION
 param show SIM_RC_FAIL
 param show MAV_GCS_SYSID
 param show SYSID_MYGCS
@@ -162,7 +160,7 @@ param show RC_OPTIONS
 
 4. Commit: `git add sitl`, `git commit -m "SITL trainer parameters"`.
 
-Expect: the console prints `Adding parameters from ...trainer.parm`. FLTMODE1 to 6 read 19, 18, 5, 20, 21, 17. RC7_OPTION 153. SIM_RC_FAIL 1. Exactly one of `MAV_GCS_SYSID` / `SYSID_MYGCS` exists and reads 255 (the name changed in ArduPilot 4.7). `RC_OVERRIDE_TIME` 3. `RC_OPTIONS` 32.
+Expect: the console prints `Adding parameters from ...trainer.parm`. FLTMODE1 to 6 read 19, 18, 5, 20, 21, 17. SIM_RC_FAIL 1. Exactly one of `MAV_GCS_SYSID` / `SYSID_MYGCS` exists and reads 255 (the name changed in ArduPilot 4.7). `RC_OVERRIDE_TIME` 3. `RC_OPTIONS` 32.
 
 If it fails:
 1. `The parameter file (...) does not exist`: the path is wrong. In Ubuntu, `ls /mnt/c/dev/quadplane-vr-trainer/sitl/params` must list it.
@@ -176,7 +174,7 @@ If it fails:
 Why: one wrong sign teaches a wrong reflex. The stand-in passed this test in stage 3; the real data must too.
 
 Do: SITL running (10.7 command), Play, headset in Link (or keyboard in the Game view). Use the controllers or the keyboard (`game-trainer` layout):
-1. Mode QLOITER (SD up, SB up). Throttle stick fully down. Hold A for half a second: `ARMED`.
+1. Mode QLOITER (SD up, SB up). Throttle stick fully down. Hold yaw fully right for 2 to 3 s: `ARMED`.
 2. Throttle up: climb to about 10 m, then throttle to the middle (left stick click). Climb check: the panel's height rises with the MAVProxy console's altitude, and the aircraft rises in VR.
 3. Yaw right until the panel's yaw reads about 90, then centre. Yaw check: the nose points east (+X, right of the pilot station view when facing north) and the aircraft icon on the MAVProxy map points right (east).
 4. A short roll right. Roll check: the panel's roll is positive and the right wing dips. The aircraft drifts the same way on the map and in VR.
@@ -187,9 +185,9 @@ Expect: all four checks agree with the map, and the track in VR has the same sha
 
 If it fails:
 1. The panel numbers are right but the model is mirrored: the model under `Visual` is rotated wrongly (stage 4). Never change `AircraftFollower`'s conversion.
-2. Arming is refused: read the newest lines on the RC status (the autopilot names the reason). Throttle must be fully down. In the first minute after SITL start the GPS is not ready: wait. The arm switch must be seen low once after start: let go of A, hold it again.
+2. Arming is refused: read the newest lines on the RC status (the autopilot names the reason). Throttle must be fully down. In the first minute after SITL start the GPS is not ready: wait. Centre the yaw stick, then hold it right again.
 3. Pull back makes the aircraft move forwards: tick `Pitch Reversed` on `Virtual Radio`, and tell the Assistant (stage 2 step 2.7 item 3).
-4. Nothing moves when the sticks move: the RC line shows `RC OFF` (step 10.6 item 5), or MAVProxy holds an old override: type `rc 1 0`, `rc 2 0`, `rc 3 0`, `rc 4 0`, `rc 7 0`, `rc 8 0`.
+4. Nothing moves when the sticks move: the RC line shows `RC OFF` (step 10.6 item 5), or MAVProxy holds an old override: type `rc 1 0`, `rc 2 0`, `rc 3 0`, `rc 4 0`, `rc 8 0`.
 
 ## Step 10.9: Smoothness (CHECK)
 

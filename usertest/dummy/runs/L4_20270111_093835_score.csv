@@ -1,0 +1,8 @@
+level,result,reason,seconds,score
+4,Failed,Landed before finishing the step: Hover above the pad,84.8,15.4
+
+metric,value,valid,good,bad,weight,subscore,points_lost
+TouchdownDistance,0.000,0,1,8,0.35,0.000,35.00
+TouchdownDescent,0.000,0,0.5,2,0.35,0.000,35.00
+StickSmoothness,2.476,1,0.5,3,0.1,0.210,7.90
+LimitViolations,1.000,1,0,3,0.2,0.667,6.67

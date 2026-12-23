@@ -186,7 +186,7 @@ public static class PanelCapture
         Add(() =>
         {
             SetRunner(runner, s, RunState.Resetting, -1, "");
-            Say(runner, HowToReason.Start, s.title, "Getting the aircraft ready on the pad. Keep the throttle fully down and SA at DISARM.\n\n" + s.briefing);
+            Say(runner, HowToReason.Start, s.title, "Getting the aircraft ready on the pad. Keep the throttle fully down.\n\n" + s.briefing);
             OpenHowTo(howTo, debrief);
         }, () => Shoot(howRect, "Start_HowTo"));
         Add(null, () => Shoot(bannerRect, "Start_Banner"));
@@ -219,7 +219,7 @@ public static class PanelCapture
         {
             SetRunner(runner, s, RunState.Passed, n - 1, "All steps completed.");
             Say(runner, HowToReason.Result, s.title, string.Format(
-                "Passed in {0}:{1:00}. If the motors are still armed, flip SA to DISARM. Your score and the debrief are on the menu board.",
+                "Passed in {0}:{1:00}. If the motors are still armed, hold the throttle fully down and the rudder fully left until they stop. Your score and the debrief are on the menu board.",
                 (int)(sample.seconds / 60), (int)(sample.seconds % 60)));
             OpenHowTo(howTo, debrief);
         }, () => Shoot(howRect, "Result_Passed_HowTo"));

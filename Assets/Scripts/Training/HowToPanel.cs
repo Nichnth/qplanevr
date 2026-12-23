@@ -43,7 +43,7 @@ public class HowToPanel : MonoBehaviour, IClosable
 
     void OnHowTo(HowToReason reason, string title, string body)
     {
-        titleText.text = title;
+        TitleFit.Set(titleText, title, 12f);
         bodyText.text = body;
         lastReason = reason;
         manual = false;

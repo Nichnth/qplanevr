@@ -40599,7 +40599,6 @@ MonoBehaviour:
   deadband: 0.08
   expo: 0.3
   pitchReversed: 0
-  armHoldSeconds: 0.5
   rtlHoldSeconds: 0.6
   modePwm: 8d040f059105130695061707
   keyboardInEditor: 1
@@ -40636,24 +40635,6 @@ MonoBehaviour:
       m_Processors: 
       m_Groups: 
       m_Action: RightStick
-      m_Flags: 0
-    m_Flags: 0
-    m_Priority: 0
-  buttonA:
-    m_Name: A
-    m_Type: 1
-    m_ExpectedControlType: 
-    m_Id: 43c9ebe5-e750-4c77-a181-d9aab33c865d
-    m_Processors: 
-    m_Interactions: 
-    m_SingletonActionBindings:
-    - m_Name: 
-      m_Id: d24a3b0c-54c8-4e84-ac02-5001fcd7475f
-      m_Path: <XRController>{RightHand}/{PrimaryButton}
-      m_Interactions: 
-      m_Processors: 
-      m_Groups: 
-      m_Action: A
       m_Flags: 0
     m_Flags: 0
     m_Priority: 0
@@ -48837,12 +48818,6 @@ MonoBehaviour:
     center: 0
     max: 1
     reversed: 0
-  - name: CH5 SA
-    control: ry
-    min: -1
-    center: 0
-    max: 1
-    reversed: 0
   - name: CH6 SB
     control: rz
     min: -1
@@ -48862,8 +48837,6 @@ MonoBehaviour:
     max: 1
     reversed: 0
   deadband: 0.02
-  armIsSwitchDown: 1
-  sendSAOnCh7: 0
   keepReadingInBackground: 1
   useSavedCalibration: 1
   modePwm: 8d040f059105130695061707

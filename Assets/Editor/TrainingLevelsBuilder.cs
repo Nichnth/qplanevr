@@ -162,21 +162,21 @@ public static class TrainingLevelsBuilder
     static ScoreItem R(ScoreMetric m, float good, float bad, float w) { return new ScoreItem { metric = m, good = good, bad = bad, weight = w }; }
 
     const string Switches =
-        "Controller: hold A = SA (arm/disarm). Y / X = SB up / down. Tap the left grip = SD up/down; hold the left grip = QRTL.";
+        "Controller: Y / X = SB up / down. Tap the left grip = SD up/down; hold the left grip = QRTL.";
 
     static ScenarioObjective Arm(int mode, string modeHow)
     {
         return O("Arm the motors", ObjectiveKind.Arm, new[] { mode }, "takeoff",
             "Select " + FlightView.ModeName((uint)mode) + ": " + modeHow + ". Pull the throttle (left stick) fully down. " +
-            "Then flip SA to ARM (hold A for half a second). The lift motors start to spin slowly.\n\n" + Switches,
+            "Then hold the rudder (left stick) fully right for 2 to 3 seconds, until the lift motors start to spin slowly.\n\n" + Switches,
             "Nothing happens? Read the message line on the banner. Usual causes: the throttle is not fully down, the mode is wrong, " +
-            "or the simulator is still starting (wait 30 seconds). If SA was already at ARM, flip it to DISARM and back.");
+            "or the simulator is still starting (wait 30 seconds).");
     }
 
     static ScenarioObjective Disarm()
     {
         return O("Disarm the motors", ObjectiveKind.Disarm, null, "none",
-            "The aircraft is on the ground. Flip SA to DISARM (hold A for half a second). The motors stop.",
+            "The aircraft is on the ground. Hold the throttle fully down and the rudder (left stick) fully left for 2 to 3 seconds, until the motors stop.",
             "Already disarmed by the autopilot after landing? Then this step completes by itself.");
     }
 

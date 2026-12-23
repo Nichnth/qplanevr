@@ -1,0 +1,103 @@
+{
+    "attempts": [
+        {
+            "when": "2027-01-11 09:19",
+            "level": 6,
+            "passed": false,
+            "score": 28.79756,
+            "seconds": 223.64012,
+            "reason": "Too low in fixed-wing flight: 15 m (limit 15 m).",
+            "participant": "P01"
+        },
+        {
+            "when": "2027-01-11 09:23",
+            "level": 1,
+            "passed": true,
+            "score": 56.99822,
+            "seconds": 80.98101,
+            "reason": "All steps completed.",
+            "participant": "P01"
+        },
+        {
+            "when": "2027-01-11 09:27",
+            "level": 2,
+            "passed": true,
+            "score": 69.58758,
+            "seconds": 118.80333,
+            "reason": "All steps completed.",
+            "participant": "P01"
+        },
+        {
+            "when": "2027-01-11 09:30",
+            "level": 3,
+            "passed": false,
+            "score": 49.39812,
+            "seconds": 89.72271,
+            "reason": "Too low in fixed-wing flight: 15 m (limit 15 m).",
+            "participant": "P01"
+        },
+        {
+            "when": "2027-01-11 09:34",
+            "level": 3,
+            "passed": true,
+            "score": 60.80661,
+            "seconds": 127.06327,
+            "reason": "All steps completed.",
+            "participant": "P01"
+        },
+        {
+            "when": "2027-01-11 09:38",
+            "level": 4,
+            "passed": false,
+            "score": 15.42933,
+            "seconds": 84.80424,
+            "reason": "Landed before finishing the step: Hover above the pad",
+            "participant": "P01"
+        },
+        {
+            "when": "2027-01-11 09:41",
+            "level": 4,
+            "passed": false,
+            "score": 16.32933,
+            "seconds": 72.29924,
+            "reason": "Too low in fixed-wing flight: 15 m (limit 15 m).",
+            "participant": "P01"
+        },
+        {
+            "when": "2027-01-11 09:46",
+            "level": 4,
+            "passed": true,
+            "score": 70.43667,
+            "seconds": 93.62103,
+            "reason": "All steps completed.",
+            "participant": "P01"
+        },
+        {
+            "when": "2027-01-11 09:52",
+            "level": 5,
+            "passed": false,
+            "score": 45.36053,
+            "seconds": 210.75216,
+            "reason": "Crash: the aircraft hit the ground at 4.4 m/s.",
+            "participant": "P01"
+        },
+        {
+            "when": "2027-01-11 09:59",
+            "level": 5,
+            "passed": true,
+            "score": 64.84996,
+            "seconds": 249.99438,
+            "reason": "All steps completed.",
+            "participant": "P01"
+        },
+        {
+            "when": "2027-01-11 10:11",
+            "level": 6,
+            "passed": true,
+            "score": 78.45079,
+            "seconds": 304.40315,
+            "reason": "All steps completed.",
+            "participant": "P01"
+        }
+    ]
+}

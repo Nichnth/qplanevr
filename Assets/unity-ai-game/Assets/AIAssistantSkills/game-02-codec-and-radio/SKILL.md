@@ -55,7 +55,7 @@ If it fails: no `Locomotion` object: search the Hierarchy for components ending 
 
 Do: create `Assets/Scripts/Input/VirtualRadio.cs` from `references/scripts.md`. In `Game.unity` create an empty `Radio` object at the origin and add **Virtual Radio**. Leave all fields at their defaults.
 
-What it does: reads the Touch controllers (and the keyboard in the Editor), and produces eight RC channels as a radio would: 1 roll, 2 pitch, 3 throttle, 4 yaw, 5 and 6 unused (65535), 7 switch SA (1000 disarm, 2000 arm), 8 the flight-mode slot from switches SB and SD (1165, 1295, 1425 for SD up and SB up, middle, down; 1555, 1685, 1815 for SD down). Layout: see the `game-trainer` skill. Conventions: roll right, throttle up, yaw right and pitch stick back give high PWM. SA needs A held for 0.5 s so a brush does not disarm in flight. The throttle is latched by default because Touch sticks spring back; `Throttle Style` Sprung is the alternative.
+What it does: reads the Touch controllers (and the keyboard in the Editor), and produces eight RC channels as a radio would: 1 roll, 2 pitch, 3 throttle, 4 yaw, 5 to 7 unused (65535), 8 the flight-mode slot from switches SB and SD (1165, 1295, 1425 for SD up and SB up, middle, down; 1555, 1685, 1815 for SD down). Layout: see the `game-trainer` skill. Conventions: roll right, throttle up, yaw right and pitch stick back give high PWM. Arming is by stick: throttle fully down and yaw held right for 2 s (left to disarm). The throttle is latched by default because Touch sticks spring back; `Throttle Style` Sprung is the alternative.
 
 Expect: no compile errors; the component shows the bindings and settings in the Inspector.
 
@@ -69,20 +69,20 @@ Do:
 3. Children: an Image `Back` stretched to fill, black with alpha about 180, Raycast Target off; a **Text - TextMeshPro** `RadioText` stretched with 20 px margins, font size 22, white, Raycast Target off.
 4. Add **Virtual Radio Panel** to `RadioCanvas`; assign `Radio` (the `Radio` object) and `Text` (`RadioText`). Leave `Show Help` on.
 
-Expect: in Play mode the panel shows `RADIO (Touch controllers)`, `SA DISARM  SB up  SD up (fly)`, `THR 0%`, the RC numbers and the control help.
+Expect: in Play mode the panel shows `RADIO (Touch controllers)`, `SB up  SD up (fly)`, `THR 0%`, the RC numbers and the control help.
 
 If it fails: text as boxes: import TMP Essential Resources. Invisible in the headset: scale still 1, or you see its back (turn it 180 degrees).
 
 ## Step 2.7: Test the controllers (CHECK in the Editor, YOU on the headset)
 
 Do:
-1. Editor: Play, click into the Game view, try W/S, A/D, arrows, hold Space, Q/E, R, T.
+1. Editor: Play, click into the Game view, try W/S, A/D, arrows, Q/E, R, T.
 2. Headset: start Link in the headset, press Play in Unity, put the headset on. Try every control of the layout table.
 
 Expect:
 - Left stick up raises THR, which stays when released; left stick click sets 50 percent.
 - Right stick right raises the first RC number towards 2000; pulling it back raises the second.
-- Holding A for half a second flips SA once; a tap does nothing.
+- Throttle fully down with yaw held right gives 1000 on the third RC number and 2000 on the fourth (the arming gesture).
 - Y and X step SB, the left grip flips SD, and `ch8` follows the mode table.
 
 If it fails:

@@ -1,0 +1,12 @@
+participant,mission,status,reason,seconds,TimeToAltitude,TakeoffOvershoot,TakeoffDrift,HoverAltitudeRms,HoverPositionRms,HoverMaxDrift,HoverHeadingRms,TransitionAltitudeLoss,TransitionDuration,CruiseAltitudeRms,TouchdownDistance,TouchdownDescent,StickSmoothness,LimitViolations,score,game_reason,when,file
+P01,Pre-test,Gagal,Terlalu rendah saat FBWA,223.6,,,4.373,2.731,3.337,,,9.558,,9.838,,,2.06,1,28.80,Too low in fixed-wing flight: 15 m (limit 15 m).,2027-01-11 09:19,L6_20270111_091956.csv
+P01,Level 1,Lulus,,81.0,21.201,3.213,3.161,,,,,,,,,,1.461,1,57.00,All steps completed.,2027-01-11 09:23,L1_20270111_092321.csv
+P01,Level 2,Lulus,,118.8,,,,0.976,2.606,3.909,10.676,,,,,,1.461,1,69.59,All steps completed.,2027-01-11 09:27,L2_20270111_092712.csv
+P01,Level 3,Gagal,Terlalu rendah saat FBWA,89.7,,,,,,,,8.657,16.634,11.144,,,1.497,1,49.40,Too low in fixed-wing flight: 15 m (limit 15 m).,2027-01-11 09:30,L3_20270111_093021.csv
+P01,Level 3,Lulus,,127.1,,,,,,,,6.555,13.612,5.913,,,1.582,2,60.81,All steps completed.,2027-01-11 09:34,L3_20270111_093414.csv
+P01,Level 4,Gagal,Pendaratan tidak memenuhi syarat,84.8,,,,,,,,,,,,,2.476,1,15.43,Landed before finishing the step: Hover above the pad,2027-01-11 09:38,L4_20270111_093835.csv
+P01,Level 4,Gagal,Terlalu rendah saat FBWA,72.3,,,,,,,,,,,,,2.251,1,16.33,Too low in fixed-wing flight: 15 m (limit 15 m).,2027-01-11 09:41,L4_20270111_094157.csv
+P01,Level 4,Lulus,,93.6,,,,,,,,,,,2.818,0.716,1.025,2,70.44,All steps completed.,2027-01-11 09:46,L4_20270111_094625.csv
+P01,Level 5,Gagal,Crash,210.8,,,2.338,1.598,3.923,,,8.064,,11.78,4.113,4.423,1.969,1,45.36,Crash: the aircraft hit the ground at 4.4 m/s.,2027-01-11 09:52,L5_20270111_095240.csv
+P01,Level 5,Lulus,,250.0,,,1.385,0.899,2.498,,,6.966,,7.581,3.9,0.9,1.093,2,64.85,All steps completed.,2027-01-11 09:59,L5_20270111_095914.csv
+P01,Post-test,Lulus,,304.4,,,3.412,1.572,1.1,,,3.03,,6.477,1.882,0.766,0.404,1,78.45,All steps completed.,2027-01-11 10:11,L6_20270111_101123.csv

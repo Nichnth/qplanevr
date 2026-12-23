@@ -81,6 +81,7 @@ public class DebriefPanel : MonoBehaviour, IClosable
         header = Text("Header", 30f, 70f, themed ? theme.Px(theme.titleSizePx) : 40f, themed ? FontStyles.UpperCase : FontStyles.Bold,
                       themed ? theme.titleFont : null);
         header.alignment = TextAlignmentOptions.Center;
+        header.rectTransform.offsetMin = new Vector2(74f, -100f); header.rectTransform.offsetMax = new Vector2(-74f, -30f);   // clear of the close X
         if (themed)
         {
             header.enableAutoSizing = true; header.fontSizeMin = 24f; header.fontSizeMax = theme.Px(theme.titleSizePx);
@@ -163,14 +164,14 @@ public class DebriefPanel : MonoBehaviour, IClosable
         var sb = new StringBuilder();
         if (!r.counts)
         {
-            header.text = r.title;
+            TitleFit.Set(header, r.title, 10f);
             resultText.text = "Run stopped";
             sb.Append(advice.Length > 0 ? advice : r.reason).Append("\n\nThis attempt does not count and gets no score.\n");
         }
         else
         {
             bool pass = r.state == RunState.Passed;
-            header.text = r.title;
+            TitleFit.Set(header, r.title, 10f);
             resultText.text = (pass ? "<color=#4CE066>PASSED</color>" : "<color=#FFA0A5>NOT PASSED</color>") +
                               "   Score " + Mathf.RoundToInt(r.score) + " / 100   " + Clock(r.seconds);
             if (advice.Length > 0) sb.Append(advice).Append("\n\n");

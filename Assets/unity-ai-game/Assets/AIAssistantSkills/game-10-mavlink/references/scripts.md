@@ -662,7 +662,7 @@ public class RcInput : MonoBehaviour
         public Axis roll = new Axis(), pitch = new Axis(),
                     throttle = new Axis { isThrottle = true }, yaw = new Axis();
         // Switches use only control, min, max (from calibration) and reversed.
-        public Axis armSwitch = new Axis(), modeSwitch3 = new Axis(), modeSwitch2 = new Axis();
+        public Axis modeSwitch3 = new Axis(), modeSwitch2 = new Axis();
         public bool modeFromMixer;   // 5.2.3 fallback: Mode Switch 3 already carries six levels
     }
 
@@ -673,7 +673,7 @@ public class RcInput : MonoBehaviour
     public string Status { get; private set; } = "";
 
     InputDevice dev;
-    bool calibrating, armSeenLow;
+    bool calibrating;
     readonly ushort[] pwm = new ushort[8];
     public ushort Pwm(int i) { return pwm[i]; }   // Phase 9 (step 9.3.2)
     const string Key = "rc_cfg_v2";
@@ -701,11 +701,11 @@ public class RcInput : MonoBehaviour
         return string.IsNullOrEmpty(path) ? null : dev.TryGetChildControl<AxisControl>(path);
     }
 
-    // Sticks first (roll, pitch, throttle, yaw), then the three switches.
+    // Sticks first (roll, pitch, throttle, yaw), then the two switches.
     Axis[] All()
     {
         return new[] { cfg.roll, cfg.pitch, cfg.throttle, cfg.yaw,
-                       cfg.armSwitch, cfg.modeSwitch3, cfg.modeSwitch2 };
+                       cfg.modeSwitch3, cfg.modeSwitch2 };
     }
 
     void Bind()
@@ -765,11 +765,7 @@ public class RcInput : MonoBehaviour
         if (calibrating) { Status = "CALIBRATING: sticks to every corner, every switch through every position"; return; }
 
         for (int i = 0; i < 4; i++) pwm[i] = ToPwm(all[i]);
-        pwm[4] = 65535; pwm[5] = 65535;                 // channels 5 and 6: leave alone
-
-        bool armHigh = Sw(cfg.armSwitch) > 0.33f;
-        if (!armSeenLow) { if (!armHigh) armSeenLow = true; armHigh = false; }  // never start armed
-        pwm[6] = (ushort)(cfg.armSwitch.c == null ? 65535 : armHigh ? 2000 : 1000);
+        pwm[4] = 65535; pwm[5] = 65535; pwm[6] = 65535; // channels 5 to 7: leave alone
 
         int slot = 0;
         if (cfg.modeSwitch3.c == null) pwm[7] = 65535;
@@ -786,7 +782,7 @@ public class RcInput : MonoBehaviour
 
         if (link != null) link.SetChannels(pwm);
         Status = "RC " + pwm[0] + " " + pwm[1] + " " + pwm[2] + " " + pwm[3] +
-                 "  arm " + pwm[6] + "  ch8 " + pwm[7] + "  slot " + (slot + 1);
+                 "  ch8 " + pwm[7] + "  slot " + (slot + 1);
     }
 
     // Overrides stop while calibrating: calibrate on the ground only.

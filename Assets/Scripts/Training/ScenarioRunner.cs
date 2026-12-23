@@ -66,7 +66,7 @@ public class ScenarioRunner : MonoBehaviour
         ObjectiveIndex = -1; Reason = ""; Live = ""; armTime = -1; linkDownSince = -1; lastWarn.Clear();
         runStarted = false; wasFixedWing = false; anySkipped = false;
         SetState(RunState.Resetting);
-        Say(HowToReason.Start, Active.title, "Getting the aircraft ready on the pad. Keep the throttle fully down and SA at DISARM.\n\n" + Active.briefing);
+        Say(HowToReason.Start, Active.title, "Getting the aircraft ready on the pad. Keep the throttle fully down.\n\n" + Active.briefing);
         StartCoroutine(reset.Run(ok =>
         {
             if (State != RunState.Resetting) return;          // aborted meanwhile
@@ -339,7 +339,7 @@ public class ScenarioRunner : MonoBehaviour
         if (Finished != null) Finished(result, reason);
         string body;
         if (result == RunState.Passed)
-            body = string.Format("Passed in {0}:{1:00}. If the motors are still armed, flip SA to DISARM. Your score and the debrief are on the menu board.",
+            body = string.Format("Passed in {0}:{1:00}. If the motors are still armed, hold the throttle fully down and the rudder fully left until they stop. Your score and the debrief are on the menu board.",
                                  (int)(lastRunSeconds / 60), (int)(lastRunSeconds % 60));
         else if (result == RunState.Failed && code == "crash")
             body = "Not passed. " + reason + "\n\nThe aircraft is put back on the pad by itself (the simulator restarts). Then press Restart level on the menu board.";

@@ -7,18 +7,17 @@ using UnityEngine.InputSystem.Controls;
 //
 // Radio channels (the Pocket's mixer), read as joystick axes:
 //   CH1 Rudder   CH2 Elevator   CH3 Throttle   CH4 Aileron
-//   CH5 SA (2 positions)   CH6 SB (3 positions)   CH7 SC (3 positions)   CH8 SD (2 positions)
+//   CH5 not used   CH6 SB (3 positions)   CH7 SC (3 positions)   CH8 SD (2 positions)
 // EdgeTX "Classic" joystick mode sends CH1..CH8 as the axes X, Y, Z, Rx, Ry, Rz, Slider, Dial; the default
 // control paths below are those axes as Unity names them. Check them with the context menu "Log controls".
 //
 // This script only gathers the radio and passes it to SITL (RC_CHANNELS_OVERRIDE through RcLink); arming,
 // failsafes and modes are SITL's job. Output, in ArduPilot's default order (RCMAP 1 roll, 2 pitch, 3 throttle, 4 yaw):
-//   1 roll (CH4)  2 pitch (CH2)  3 throttle (CH3)  4 yaw (CH1)  5, 6 not sent (65535)
-//   7 not sent by default (sendSAOnCh7: SA as the RC7_OPTION 153 arm switch)
+//   1 roll (CH4)  2 pitch (CH2)  3 throttle (CH3)  4 yaw (CH1)  5, 6, 7 not sent (65535)
 //   8 flight-mode slot from SB and SD (FLTMODE_CH 8 needs six levels; one 2-position switch alone gives two)
 // So arming is whatever SITL does with the sticks: ArduPlane's ARMING_RUDDER arms with throttle down and
 // rudder right (hold about 2 s), and disarms with rudder left when landed.
-// SA and SC are read (properties SA, SC) but not sent unless asked.
+// SC is read (property SC) but not sent.
 //
 // Unity normally stops reading joysticks when its window is not focused (clicking the SITL terminal does that);
 // keepReadingInBackground turns that off at runtime (Project Settings are not touched).
@@ -41,8 +40,8 @@ public class RcInput : MonoBehaviour
     [Serializable]
     class Saved { public string device; public Channel[] channels; }
 
-    // Indices into channels (radio channel number minus 1).
-    public const int Rud = 0, Ele = 1, Thr = 2, Ail = 3, ChSA = 4, ChSB = 5, ChSC = 6, ChSD = 7;
+    // Indices into channels.
+    public const int Rud = 0, Ele = 1, Thr = 2, Ail = 3, ChSB = 4, ChSC = 5, ChSD = 6;
 
     public RcLink link;
     public string deviceNameContains = "";        // empty: the first joystick, preferring RadioMaster / EdgeTX names
@@ -52,14 +51,11 @@ public class RcInput : MonoBehaviour
         new Channel { name = "CH2 Elevator", control = "stick/y" },
         new Channel { name = "CH3 Throttle", control = "z" },
         new Channel { name = "CH4 Aileron",  control = "rx" },
-        new Channel { name = "CH5 SA",       control = "ry" },
         new Channel { name = "CH6 SB",       control = "rz" },
         new Channel { name = "CH7 SC",       control = "slider" },
         new Channel { name = "CH8 SD",       control = "dial" },
     };
     [Range(0f, 0.2f)] public float deadband = 0.02f;   // sticks only; trims and expo stay on the radio
-    public bool armIsSwitchDown = true;           // SA down = ARM (EdgeTX: up -100, down +100)
-    public bool sendSAOnCh7;                      // off: arming follows SITL (rudder arming); on: SA drives RC channel 7
     public bool keepReadingInBackground = true;   // keep reading the radio when Unity is not the focused window
     public bool useSavedCalibration = true;       // load the last calibration (PlayerPrefs) at start
     // Slot centres for FLTMODE1..6 (Phase 5): SD up: SB up QLOITER, middle QHOVER, down FBWA;
@@ -69,7 +65,6 @@ public class RcInput : MonoBehaviour
     public static RcInput Current { get; private set; }
     public bool Connected { get; private set; }   // radio found and all four sticks readable
     public bool Calibrating { get; private set; }
-    public bool SA { get; private set; }          // true = ARM position
     public int SB { get; private set; }           // 0 up, 1 middle, 2 down
     public int SC { get; private set; }           // 0 up, 1 middle, 2 down (spare, not sent)
     public bool SD { get; private set; }          // false = up ("fly"), true = down ("recover")
@@ -85,11 +80,11 @@ public class RcInput : MonoBehaviour
     InputDevice dev;
     bool loggedMissing;
     float nextStatus, nextSearch;
-    readonly ushort[] pwm = { 1500, 1500, 1000, 1500, 65535, 65535, 1000, 1165 };
+    readonly ushort[] pwm = { 1500, 1500, 1000, 1500, 65535, 65535, 65535, 1165 };
     static readonly string[] PosName = { "up", "middle", "down" };
     const string Key = "rc_cfg_v3";
 
-    // 0 roll, 1 pitch, 2 throttle, 3 yaw, ... 6 arm, 7 mode (same accessor as VirtualRadio).
+    // 0 roll, 1 pitch, 2 throttle, 3 yaw, ... 7 mode (same accessor as VirtualRadio).
     public ushort Pwm(int i) { return pwm[i]; }
 
     void Awake()
@@ -97,7 +92,13 @@ public class RcInput : MonoBehaviour
         if (!useSavedCalibration || !PlayerPrefs.HasKey(Key)) return;
         var s = new Saved();
         JsonUtility.FromJsonOverwrite(PlayerPrefs.GetString(Key), s);
-        if (s.channels != null && s.channels.Length == 8) { channels = s.channels; deviceNameContains = s.device ?? ""; }
+        if (s.channels != null && s.channels.Length == 8)   // older saves also hold CH5, which is no longer read
+        {
+            var kept = new System.Collections.Generic.List<Channel>(s.channels);
+            kept.RemoveAt(4);
+            s.channels = kept.ToArray();
+        }
+        if (s.channels != null && s.channels.Length == 7) { channels = s.channels; deviceNameContains = s.device ?? ""; }
     }
 
     void OnEnable()
@@ -228,16 +229,13 @@ public class RcInput : MonoBehaviour
         if (t.reversed) Throttle01 = 1f - Throttle01;
         pwm[2] = (ushort)Mathf.RoundToInt(1000f + 1000f * Throttle01);
         pwm[3] = CentreYawForGuide ? (ushort)1500 : P(Yaw);
-        pwm[4] = 65535; pwm[5] = 65535;           // channels 5 and 6: leave alone
+        pwm[4] = 65535; pwm[5] = 65535; pwm[6] = 65535;   // channels 5 to 7: leave alone
 
         // Switches.
-        bool saDown = channels[ChSA].c != null && Down(channels[ChSA]);
-        SA = armIsSwitchDown ? saDown : !saDown;
         SB = channels[ChSB].c != null ? Pos3(channels[ChSB]) : 0;
         SC = channels[ChSC].c != null ? Pos3(channels[ChSC]) : 0;
         SD = channels[ChSD].c != null && Down(channels[ChSD]);
 
-        pwm[6] = (ushort)(!sendSAOnCh7 || channels[ChSA].c == null ? 65535 : SA ? 2000 : 1000);
         pwm[7] = channels[ChSB].c == null && channels[ChSD].c == null ? (ushort)65535 : modePwm[(SD ? 3 : 0) + SB];
 
         if (link != null) link.SetChannels(pwm);
@@ -246,10 +244,10 @@ public class RcInput : MonoBehaviour
         {
             nextStatus = Time.unscaledTime + 0.2f;
             Status = "RADIO: " + DeviceName +
-                     "\nSA " + (SA == armIsSwitchDown ? "down" : "up") + "  SB " + PosName[SB] + "  SC " + PosName[SC] +
+                     "\nSB " + PosName[SB] + "  SC " + PosName[SC] +
                      "  SD " + (SD ? "down (recover)" : "up (fly)") +
                      "\nTHR " + Mathf.RoundToInt(Throttle01 * 100f) + "%  RC " + pwm[0] + " " + pwm[1] + " " + pwm[2] + " " + pwm[3] +
-                     "  ch8 " + pwm[7] + (sendSAOnCh7 ? "  ch7 " + pwm[6] : "") +
+                     "  ch8 " + pwm[7] +
                      (link != null && !link.LinkUp ? "\nNo heartbeat from SITL: nothing is sent" : "");
         }
     }

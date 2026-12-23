@@ -1,4 +1,4 @@
-# Helpers for the user test. Started by the two .cmd files in this folder.
+# Helpers for the user test. Started by the .cmd files in this folder.
 param([string]$Do, [string]$Runs = "$env:USERPROFILE\AppData\LocalLow\Nichnth\Quadplane VR Trainer\runs")
 $ErrorActionPreference = 'Stop'
 $code = Join-Path $Runs 'participant.txt'

@@ -67,7 +67,7 @@ The lessons (all numbers are starting values, editable in the assets; boxes are 
 | S4 Back-transition | S3's first steps (not scored); approach gate (140, 0, 35); select QLOITER inside the zone; over the pad; land within 3 m at up to 1.5 m/s; disarm | as S3 |
 | S5 Complete flight | Take-off, hover in QHOVER, climb, FBWA, Gate A, transition, approach gate, back-transition, over the pad, landing, disarm | as S3, 720 s |
 
-The how-to texts name the switches SA, SB, SD and SE; on the controllers these are A, Y/X, left grip and B (layout in the `game-trainer` skill), and the radio panel shows their positions.
+The how-to texts name the switches SB, SD and SE; on the controllers these are Y/X, left grip and B (layout in the `game-trainer` skill), and the radio panel shows their positions.
 
 Expect: five assets; S1 has 5 steps, S5 has 12.
 

@@ -34,7 +34,7 @@ What it does:
 | Behaviour | Rule |
 | --- | --- |
 | Mode switch | Channel 8 bands select `Flight Modes` slot 1 to 6; acts only when the band changes, so a failsafe mode stays until the player moves a switch |
-| Arming | SA low then high. Refused for 3 s after start, off the ground, in QLAND or QRTL, or with throttle above 5 percent. SA low disarms, also in the air |
+| Arming | Throttle fully down and yaw held right for 2 s. Refused for 3 s after start, off the ground, in QLAND or QRTL, or with throttle above 5 percent. Throttle down and yaw held left for 2 s disarms, only on the ground |
 | QSTABILIZE | Stick = lean angle (30 degrees max), throttle = lift (hover at 50 percent); drifts with the air |
 | QHOVER | Lean angle as QSTABILIZE; throttle = climb rate with a hold band around the middle |
 | QLOITER | Stick = speed up to 5 m/s; centred = brake and hold position |
@@ -111,7 +111,7 @@ If it fails: check the markers (step 3.3) and that `SitlHome` and the XR Origin 
 
 Do (Play, Game view focused, keyboard; watch `text:` on the debug panel):
 1. Wait 3 s. Mode 19 (QLOITER). Hold S until THR is 0 percent.
-2. Hold Space until SA shows ARM: `Arming motors`, `ARMED`.
+2. Hold D (yaw right) for 2 s with THR at 0 percent: `Arming motors`, `ARMED`.
 3. Hold W until THR about 70 percent: it climbs. At about 30 m (`up` on the panel) press T: it holds height.
 4. Hold W to about 75 percent, press E twice (SB down): FBWA.
 5. After 20 s press R (SD down), then Q once (SB middle): QRTL.
@@ -139,7 +139,7 @@ If it fails: controls dead: stage 2 step 2.7. Stutter: check rates near 50 on th
 
 Do (Editor):
 1. Hover in QLOITER at 10 m. Untick the **Virtual Radio** component.
-2. After the landing, tick it again and flip SA to DISARM.
+2. After the landing, tick it again. If the motors still run, hold the throttle down and yaw left for 2 s.
 3. Hover again; untick **Sim Autopilot** for 3 s, tick it again.
 
 Expect:

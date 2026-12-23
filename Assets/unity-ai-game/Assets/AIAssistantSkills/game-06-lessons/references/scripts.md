@@ -253,7 +253,7 @@ public class SitlReset : MonoBehaviour
         }
         if (view.Current.armed)
         {
-            Status = "Disarm refused. Move SA to DISARM.";
+            Status = "Disarm refused. Hold the throttle fully down and the rudder fully left.";
             yield return Wait(30f, () => !view.Current.armed);
         }
 
@@ -418,7 +418,7 @@ public class ScenarioRunner : MonoBehaviour
         ObjectiveIndex = -1; Reason = ""; Live = ""; armTime = -1; linkDownSince = -1; lastWarn.Clear();
         runStarted = false; wasFixedWing = false; anySkipped = false;
         SetState(RunState.Resetting);
-        Say(HowToReason.Start, Active.title, "Getting the aircraft ready on the pad. Keep the throttle fully down and SA at DISARM.\n\n" + Active.briefing);
+        Say(HowToReason.Start, Active.title, "Getting the aircraft ready on the pad. Keep the throttle fully down.\n\n" + Active.briefing);
         StartCoroutine(reset.Run(ok =>
         {
             if (State != RunState.Resetting) return;          // aborted meanwhile
@@ -675,7 +675,7 @@ public class ScenarioRunner : MonoBehaviour
         if (Finished != null) Finished(result, reason);
         string body;
         if (result == RunState.Passed)
-            body = string.Format("Passed in {0}:{1:00}. If the motors are still armed, flip SA to DISARM. Then choose the next lesson in the menu.",
+            body = string.Format("Passed in {0}:{1:00}. If the motors are still armed, hold the throttle fully down and the rudder fully left until they stop. Then choose the next lesson in the menu.",
                                  (int)(lastRunSeconds / 60), (int)(lastRunSeconds % 60));
         else if (result == RunState.Failed)
             body = "Not passed. " + reason + "\n\nIf the aircraft is still flying: SD down, SB middle (QRTL) and let it land itself, or land it yourself. Then press Restart in the menu.";
@@ -770,9 +770,9 @@ public static class CreateDefaultScenarios
     {
         var o = Step("Arm the motors", ObjectiveKind.Arm, 30f, 0f,
             "Select " + FlightView.ModeName((uint)mode) + ": " + switches + ". The mode name shows on the banner below the panel. " +
-            "Pull the throttle stick fully down. Flip SA to ARM. The lift motors start to spin slowly.",
+            "Pull the throttle stick fully down and hold the rudder fully right for 2 seconds. The lift motors start to spin slowly.",
             "Nothing happens? Read the message line on the banner. Usual causes: the throttle is not fully down, the mode is wrong, " +
-            "or the simulator is still starting (wait 30 seconds). If SA was already at ARM, flip it to DISARM and back to ARM.");
+            "or the simulator is still starting (wait 30 seconds). Then centre the rudder and hold it right again.");
         o.modes = new[] { mode };
         o.showVisual = false;
         return o;
@@ -796,8 +796,8 @@ public static class CreateDefaultScenarios
     static ScenarioObjective Disarm()
     {
         var o = Step("Disarm", ObjectiveKind.Disarm, 20f, 120f,
-            "Flip SA to DISARM. The motors stop. Well done.",
-            "If the motors have already stopped by themselves, still flip SA to DISARM, so that the next arming works.");
+            "Hold the throttle fully down and the rudder fully left until the motors stop. Well done.",
+            "If the motors have already stopped by themselves, there is nothing more to do.");
         o.showVisual = false;
         return o;
     }

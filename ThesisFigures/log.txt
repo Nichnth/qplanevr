@@ -1,0 +1,6 @@
+aircraft SitlHome/Aircraft  head XR Origin (XR Rig)/Camera Offset/Main Camera  anchor Field/PilotStation  heading 353
+anchor pos (-4.98, 0.00, -8.67) fwd (0.50, 0.00, 0.87)
+saved L5.png
+saved L5view.png
+saved L3view.png
+saved L4view.png

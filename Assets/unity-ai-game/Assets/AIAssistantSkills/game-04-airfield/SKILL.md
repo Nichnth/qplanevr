@@ -101,7 +101,7 @@ If it fails: invisible: the quad faces down (use rotation -90 in the script, lin
 Do:
 1. XR Origin: Tracking Origin Mode **Floor** (check), scale 1, all parents scale 1.
 2. Empty `PilotStation` as a child of `Field` at local (-6, 0, -8), rotated so its blue +z arrow points at the pad.
-3. Create `Assets/Scripts/PilotStationRecenter.cs` from `references/scripts.md`, add it to `PilotStation`, `Origin` = the XR Origin. Its recenter button is the **right stick click** (A is switch SA).
+3. Create `Assets/Scripts/PilotStationRecenter.cs` from `references/scripts.md`, add it to `PilotStation`, `Origin` = the XR Origin. Its recenter button is the **right stick click**.
 4. Move `RadioCanvas` and `DebugCanvas` to about 1.5 m in front of `PilotStation`, left and right of the pad direction, at 1.1 m height, facing the station.
 
 Expect: one second after launch you stand at the station facing the pad whatever way you faced; after turning away, a right stick click faces you at the pad again; crouching, your hand meets the virtual ground.

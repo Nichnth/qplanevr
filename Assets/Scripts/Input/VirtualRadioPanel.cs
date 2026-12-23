@@ -13,7 +13,7 @@ public class VirtualRadioPanel : MonoBehaviour
         "Left stick: throttle (up/down, stays put)  yaw (left/right)\n" +
         "Left stick click: throttle to the middle\n" +
         "Right stick: pitch and roll\n" +
-        "A (hold): switch SA  ARM / DISARM\n" +
+        "Arm: throttle down, hold yaw right     Disarm: throttle down, hold yaw left\n" +
         "Y / X: switch SB up / down\n" +
         "Left grip: tap = switch SD, hold = QRTL (go home)\n" +
         "A: flight panel     B: FPV panel     Left menu: move FPV panel\n" +

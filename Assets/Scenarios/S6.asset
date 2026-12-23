@@ -38,11 +38,10 @@ MonoBehaviour:
     helpAfterSeconds: 0
     timeoutSeconds: 0
     howTo: 'Select QLOITER: SD up, SB up. Pull the throttle (left stick) fully down.
-      Then flip SA to ARM (hold A for half a second). The lift motors start to spin
-      slowly.
+      Then hold the rudder (left stick) fully right for 2 to 3 seconds, until the lift motors start to spin slowly.
 
 
-      Controller: hold A = SA (arm/disarm). Y / X = SB up / down.
+      Controller: Y / X = SB up / down.
       Tap the left grip = SD up/down; hold the left grip = QRTL.'
     hint: 
   - title: Take off to 10 m
@@ -225,8 +224,7 @@ MonoBehaviour:
     showVisual: 0
     helpAfterSeconds: 0
     timeoutSeconds: 0
-    howTo: The aircraft is on the ground. Flip SA to DISARM (hold A for half a second).
-      The motors stop.
+    howTo: The aircraft is on the ground. Hold the throttle fully down and the rudder (left stick) fully left for 2 to 3 seconds, until the motors stop.
     hint: 
   limits:
     maxAltitude: 120

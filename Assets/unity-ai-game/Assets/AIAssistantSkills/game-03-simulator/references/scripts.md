@@ -73,8 +73,8 @@ using System.Globalization;
 using UnityEngine;
 
 // GAME TRACK ONLY. A small kinematic stand-in for ArduPlane SITL (QuadPlane frame). It reads the 8 RC
-// channels of VirtualRadio the way ArduPlane does (FLTMODE slots on channel 8, RC7_OPTION 153 arm switch
-// on channel 7, RC failsafe when channels stop), runs a mode-based motion model, and publishes
+// channels of VirtualRadio the way ArduPlane does (FLTMODE slots on channel 8, rudder arming:
+// throttle down and yaw right for 2 s arms, yaw left disarms on the ground, RC failsafe when channels stop), runs a mode-based motion model, and publishes
 // MAVLink-shaped telemetry into the stand-in MavLinkBridge. No Rigidbody, no aerodynamic forces.
 // Axes: x East, y Up, z North, metres from home (the pad). Angles in degrees with MAVLink signs:
 // roll right wing down +, pitch nose up +, yaw clockwise from North.
@@ -114,8 +114,9 @@ public class SimAutopilot : MonoBehaviour
     float assist = 1f, transTimer = -1f, rtlAlt, landTimer, rebootWait, acc, rcAge = 99f;
     float rollCmd, pitchCmd, yawCmd, thr, liftOut, pusherOut, usedAh, currentA;
     Vector3 hold;
-    int lastBand = -1, lastArmPos = -1;
-    bool armSeenLow;
+    int lastBand = -1, armDir;
+    float armTimer;
+    bool armDone;
     double simTime, nextTelem;
     long homeLatE7, homeLonE7;
     double mLat, mLon;
@@ -145,7 +146,7 @@ public class SimAutopilot : MonoBehaviour
         yaw = homeHeadingDeg; roll = pitch = gamma = speed = 0f;
         armed = false; onGround = true; crashed = false; failsafe = false; holding = false;
         vtol = Vtol.Mc; rtl = Rtl.None; assist = 1f; transTimer = -1f; landTimer = 0f;
-        lastBand = -1; lastArmPos = -1; armSeenLow = false;
+        lastBand = -1; armDir = 0; armTimer = 0f; armDone = false;
         simTime = 0.0; nextTelem = 0.0; usedAh = 0f; acc = 0f;
         Text(6, "Game simulator started (stand-in for ArduPlane SITL)");
     }
@@ -194,13 +195,18 @@ public class SimAutopilot : MonoBehaviour
         int band = (p <= 1230 || p >= 2050) ? 0 : p <= 1360 ? 1 : p <= 1490 ? 2 : p <= 1620 ? 3 : p <= 1749 ? 4 : 5;
         if (band != lastBand) { lastBand = band; SetMode((uint)airframe.flightModes[band]); }
 
-        int a = rc[6] > 1800 ? 2 : rc[6] < 1200 ? 0 : 1;   // RC7_OPTION 153: arm above 1800, disarm below 1200
-        if (a != lastArmPos)
+        // Rudder arming: throttle down and yaw fully right for 2 s arms, fully left disarms on the ground.
+        int d = rc[2] > 1050 ? 0 : rc[3] > 1900 ? 1 : rc[3] < 1100 ? -1 : 0;
+        if (d != armDir) { armDir = d; armTimer = 0f; armDone = false; }
+        if (d != 0 && !armDone)
         {
-            bool first = lastArmPos < 0;
-            lastArmPos = a;
-            if (a == 0) { armSeenLow = true; if (armed) Disarm("Disarming motors"); }
-            else if (a == 2 && !first && armSeenLow) TryArm();   // the switch must be seen low once after boot
+            armTimer += Time.deltaTime;
+            if (armTimer >= 2f)
+            {
+                armDone = true;                               // one attempt per hold
+                if (d > 0) TryArm();
+                else if (armed && onGround) Disarm("Disarming motors");
+            }
         }
     }
 

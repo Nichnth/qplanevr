@@ -15,7 +15,7 @@ using UnityEngine.Rendering.Universal;
 public static class ThesisFigureCapture
 {
     const string Flag = "ThesisFigureCapture.Run";
-    static readonly string OutDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../Temp/ThesisFigures"));
+    static string OutDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../Temp/ThesisFigures"));
     const BindingFlags Any = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
 
     [MenuItem("Tools/Thesis/Capture chapter 3.4 figures")]
@@ -24,6 +24,24 @@ public static class ThesisFigureCapture
         SessionState.SetBool(Flag, true);
         if (EditorApplication.isPlaying) Begin();
         else EditorApplication.isPlaying = true;
+    }
+
+    // Level 5 only (route map and pilot view). Also usable from the command line:
+    // Unity.exe -batchmode -projectPath <project> -executeMethod ThesisFigureCapture.CaptureLevel5Batch
+    const string OnlyKey = "ThesisFigureCapture.Only", BatchKey = "ThesisFigureCapture.Batch";
+
+    [MenuItem("Tools/Thesis/Capture Level 5 figures")]
+    static void StartLevel5()
+    {
+        SessionState.SetString(OnlyKey, "L5");
+        Start();
+    }
+
+    public static void CaptureLevel5Batch()
+    {
+        SessionState.SetBool(BatchKey, true);
+        UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Scenes/Game.unity");
+        StartLevel5();
     }
 
     [InitializeOnLoadMethod]
@@ -55,6 +73,7 @@ public static class ThesisFigureCapture
     static void Begin()
     {
         SessionState.SetBool(Flag, false);
+        if (SessionState.GetString(OnlyKey, "") == "L5") OutDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../ThesisFigures"));   // Temp is deleted when Unity quits
         Directory.CreateDirectory(OutDir);
         log = new StringBuilder();
         visuals = UnityEngine.Object.FindFirstObjectByType<ScenarioVisuals>(FindObjectsInactive.Include);
@@ -92,6 +111,30 @@ public static class ThesisFigureCapture
         if (anchor != null) Log("anchor pos " + anchor.position + " fwd " + anchor.forward);
 
         steps = new List<Action>();
+        bool onlyL5 = SessionState.GetString(OnlyKey, "") == "L5";
+        SessionState.EraseString(OnlyKey);
+        bool batch = SessionState.GetBool(BatchKey, false);
+        SessionState.EraseBool(BatchKey);
+        if (onlyL5)
+        {
+            Shot(Level5Map, "L5.png", 1800, 1500);
+            Shot(Level5View, "L5view.png", 1920, 1080);
+            Shot(Level3View, "L3view.png", 1920, 1080);
+            Shot(Level4View, "L4view.png", 1920, 1080);
+            steps.Add(() =>
+            {
+                File.WriteAllText(System.IO.Path.Combine(OutDir, "log.txt"), log.ToString());
+                Debug.Log("ThesisFigureCapture: done, " + OutDir);
+                EditorApplication.update -= Tick;
+                if (batch) EditorApplication.Exit(0);
+                else EditorApplication.isPlaying = false;
+            });
+            stepIndex = 0;
+            waitUntil = Time.frameCount + 30;
+            EditorApplication.update -= Tick;
+            EditorApplication.update += Tick;
+            return;
+        }
         Shot(Level1, "L1.png", 1920, 1080);
         Shot(() => Level2(false), "L2a.png", 1920, 1080);
         Shot(() => Level2(true), "L2b.png", 1920, 1080);
@@ -453,6 +496,86 @@ public static class ThesisFigureCapture
         Label("Bagian yang dinilai", W(125f, 115f, 1f), Flat, sz, scored);
         ScaleBar(-25f, 120f);
         TopDown(115f, 20f, 155f);
+    }
+
+    static void Level5Map()
+    {
+        ScenarioDefinition s = Scenario("S5");
+        Build(s, 0, 1.2f);
+        for (int i = 0; i < s.objectives.Length; i++) PaintItem(i, visuals.current);
+        aircraft.gameObject.SetActive(false);
+        Color fbwa = new Color(0.25f, 0.95f, 0.55f), vtol = new Color(0.1f, 0.85f, 1f);
+        PathLine(fbwa, 2.2f, Route(new Vector3(0, 0, 30), new Vector3(60, 0, 34), new Vector3(200, 0, 40),
+            new Vector3(240, 25, 40), new Vector3(230, 70, 38), new Vector3(185, 40, 36), new Vector3(140, 10, 35)));
+        PathLine(vtol, 2.2f, Route(new Vector3(140, 10, 35), new Vector3(90, 0, 30),
+            new Vector3(30, 0, 18), new Vector3(0, 0, 12)));
+        float sz = 60f;
+        Color white = Color.white;
+        Label("PAD", W(-2f, 22f, 1f), Flat, sz, white);
+        Label("Naik 10 m, hover QHOVER,", W(-14f, 75f, 1f), Flat, sz, white);
+        Label("lalu naik 30 m", W(-26f, 75f, 1f), Flat, sz, white);
+        Label("Gate A: 200 m, tinggi 40 m", W(203f, -85f, 1f), Flat, sz, white);
+        Label("Belokan balik", W(262f, 70f, 1f), Flat, sz, white);
+        Label("Gerbang pendekatan:", W(146f, -122f, 1f), Flat, sz, white);
+        Label("140 m, tinggi 35 m", W(134f, -122f, 1f), Flat, sz, white);
+        Label("Zona back-transition", W(96f, -122f, 1f), Flat, sz, white);
+        Label("(30 m sampai 150 m)", W(84f, -122f, 1f), Flat, sz, white);
+        Label("Kotak di atas pad: 12 m", W(8f, -60f, 1f), Flat, sz, white);
+        Label("Lingkaran pendaratan r = 3 m", W(-18f, -60f, 1f), Flat, sz, white);
+        Label("FBWA", W(150f, 130f, 1f), Flat, sz, fbwa);
+        Label("QLOITER / QHOVER", W(60f, 108f, 1f), Flat, sz, vtol);
+        ScaleBar(-25f, 120f);
+        TopDown(115f, 20f, 155f);
+    }
+
+    static void Level5View()
+    {
+        StepView("S5", 2, () => PlaceAircraft(0.3f, -0.2f, 10.2f), W(0f, 0f, 7f), 11f);
+    }
+
+    // Level 3, step 5: fixed-wing flight in FBWA towards Gate A (200 m along, 40 m up).
+    static void Level3View()
+    {
+        StepView("S3", 4, () => PlaceAircraft(42f, 1f, 31f, 0f, 3f, 0f), W(150f, 0f, 0f), 0f);
+    }
+
+    // Level 4, step 7: back-transition in QLOITER inside the zone, slowing down towards the pad.
+    static void Level4View()
+    {
+        StepView("S4", 6, () => PlaceAircraft(32f, 2f, 17f, 180f, 6f, 0f), W(150f, 0f, 0f), 0f);
+    }
+
+    // Pilot view during one step, as in the game: the step objects, the aircraft, and the step card on the 3D radio.
+    static void StepView(string id, int step, Action place, Vector3 lookAt, float back)
+    {
+        ScenarioDefinition s = Scenario(id);
+        Build(s, step, 0.12f);
+        place();
+        eyeBack = back;
+        PilotView(lookAt, 72f);
+        ScenarioObjective o = s.objectives[step];
+        GameObject homeCanvas = GameObject.Find("HomeCanvas");
+        if (homeCanvas != null) homeCanvas.SetActive(false);
+        // The step card on the 3D radio, as in the game: the radio low in front of the eyes, the card standing on it.
+        var hr = UnityEngine.Object.FindFirstObjectByType<HandheldRadio>(FindObjectsInactive.Include);
+        if (hr == null) { Log("no HandheldRadio"); return; }
+        hr.gameObject.SetActive(true);
+        var cues = hr.GetComponent<RadioCues>();
+        cues.Build();
+        hr.enabled = false;
+        cues.enabled = false;
+        Quaternion body = Quaternion.Euler(0f, head.eulerAngles.y, 0f);
+        hr.transform.SetPositionAndRotation(head.position + body * new Vector3(0f, -hr.down, hr.distance), body * Quaternion.Euler(-hr.tiltDeg, 0f, 0f));
+        foreach (string f in new[] { "leftCue", "rightCue", "sbCue", "sdCue" })
+        {
+            object cue = typeof(RadioCues).GetField(f, Any).GetValue(cues);
+            if (cue != null) ((GameObject)cue.GetType().GetField("go").GetValue(cue)).SetActive(false);
+        }
+        var card = (RectTransform)typeof(RadioCues).GetField("card", Any).GetValue(cues);
+        ((TextMeshProUGUI)typeof(RadioCues).GetField("cardTitle", Any).GetValue(cues)).text = "Step " + (step + 1) + " of " + s.objectives.Length + ": " + o.title;
+        ((TextMeshProUGUI)typeof(RadioCues).GetField("cardBody", Any).GetValue(cues)).text = o.howTo.Trim();
+        card.gameObject.SetActive(true);
+        card.rotation = Quaternion.LookRotation(card.position - head.position, Vector3.up);
     }
 
     static void ScaleBar(float along, float right)

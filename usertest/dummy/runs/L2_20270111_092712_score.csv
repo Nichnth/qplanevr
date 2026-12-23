@@ -1,0 +1,10 @@
+level,result,reason,seconds,score
+2,Passed,All steps completed.,118.8,69.6
+
+metric,value,valid,good,bad,weight,subscore,points_lost
+HoverAltitudeRms,0.976,1,0.5,3,0.25,0.810,4.76
+HoverPositionRms,2.606,1,1,5,0.2,0.599,8.03
+HoverMaxDrift,3.909,1,1.5,8,0.1,0.629,3.71
+HoverHeadingRms,10.676,1,5,30,0.15,0.773,3.41
+StickSmoothness,1.461,1,0.5,3,0.1,0.616,3.84
+LimitViolations,1.000,1,0,3,0.2,0.667,6.67
